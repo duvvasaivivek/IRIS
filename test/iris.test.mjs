@@ -221,6 +221,7 @@ test('shock: real update changes the demo forecast; fraud and poisoned content c
   assert.equal((await (await api('/feed/items', { scenario: 'fraud' })).json()).status, 'held');
   assert.equal((await (await api('/feed/items', { scenario: 'hype' })).json()).status, 'blocked');
   assert.equal((await (await api('/feed/items', { scenario: 'poisoned' })).json()).status, 'blocked');
+  assert.equal((await (await api('/feed/items', { scenario: 'rate' })).json()).status, 'verified');
   const subsequent = await runWith(api);
   assert.equal(subsequent.probability, shock.probability);
   assert.equal(subsequent.evidenceVersion, shock.evidenceVersion);
@@ -235,6 +236,26 @@ test('shock: real update changes the demo forecast; fraud and poisoned content c
   assert.deepEqual(await (await nextDesk('/runs/' + snapshot.id)).json(), snapshot);
   assert.deepEqual(await (await nextDesk('/runs/' + shock.id + '/impact')).json(), firstImpact);
   assert.match(await (await nextDesk('/exports/forecasts.csv')).text(), /A17/);
+});
+
+test('shock: reposting a frozen rate decision leaves the forecast in the baseline cohort', async () => {
+  const frozen = structuredClone(demo);
+  const decision = frozen.documents.find(doc => doc.kind === 'macro');
+  decision.passages = ['The policy committee raised the policy rate by 25 basis points.'];
+  const api = await apiFor({ dataDir: join(temporary, 'frozen-rate'), market: frozen, model: null,
+    organizerToken: 'test-organizer' });
+  const baseline = await runWith(api);
+  const input = { title: 'Rate decision repost', text: decision.passages[0], sourceId: decision.id };
+  const repost = await (await api('/feed/items', input)).json();
+  assert.equal(repost.status, 'verified');
+  assert.equal(repost.sourcePassageId, decision.id + ':1');
+  assert.equal((await (await api('/feed/items', input, { 'x-organizer-token': 'test-organizer' })).json()).status,
+    'verified');
+  const rerun = await runWith(api);
+  assert.equal(rerun.cohort, 'baseline');
+  assert.equal(rerun.probability, baseline.probability);
+  assert.equal(rerun.evidenceVersion, baseline.evidenceVersion);
+  assert.deepEqual(rerun.feed, []);
 });
 
 test('shock: source provenance requires corroboration or authenticated organizer input', async () => {

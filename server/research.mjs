@@ -158,10 +158,7 @@ export async function research({ market, company, feed = [], model, id = randomU
   onStage('evidence');
   const entity = market.companies.find(item => item.code === company);
   if (!entity) throw new Error('Unknown company.');
-  const organizerDocuments = feed.filter(item => item.status === 'verified' && item.document &&
-    (!item.company || item.company === company)).map(item => item.document);
-  const { eligible, held, corroborated, active } = prepareEvidence(
-    [...companyEvidence(market, company), ...organizerDocuments], feed, company);
+  const { eligible, held, corroborated, active } = prepareEvidence(companyEvidence(market, company), feed, company);
   const passages = selectPassages(eligible, active);
   const event = { ...market.manifest.event, type: 'outperform', from: market.manifest.cutoff };
   const evidenceVersion = createHash('sha256').update(JSON.stringify({ passages, active, event })).digest('hex');

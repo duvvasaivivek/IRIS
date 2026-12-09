@@ -16,6 +16,7 @@ const idPattern = /^[a-f0-9-]{36}$/;
 const approved = (provided, expected) => Boolean(expected && typeof provided === 'string' &&
   timingSafeEqual(createHash('sha256').update(provided).digest(), createHash('sha256').update(expected).digest()));
 const fits = (value, limit) => typeof value === 'string' && value.trim().length > 0 && value.length <= limit;
+const entryOrder = (a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id);
 
 function output(res, status, value, headers = {}) {
   res.writeHead(status, { 'content-type': 'application/json; charset=utf-8',
@@ -68,6 +69,7 @@ export async function createDesk({ dataDir = process.env.DATA_DIR || './runtime'
   const location = join(dataDir, fingerprint, model ? 'hosted' : 'replay');
   const runDir = join(location, 'runs'), feedDir = join(location, 'feed'), jobDir = join(location, 'jobs');
   const [runs, feed, savedJobs] = await Promise.all([loadEntries(runDir), loadEntries(feedDir), loadEntries(jobDir)]);
+  feed.sort(entryOrder);
   const runsById = new Map(runs.map(run => [run.id, run]));
   const jobs = new Map(savedJobs.filter(job => !runsById.has(job.id)).map(job => [job.id,
     job.status === 'running' ? { ...job, status: 'failed', error: 'The server restarted before research finished. Retry the run.' } : job]));
@@ -190,10 +192,14 @@ export async function createDesk({ dataDir = process.env.DATA_DIR || './runtime'
         } : null;
         const decision = classifyItem({ title, text, sourceId: document?.id ?? sourceId },
           document ? [document] : evidenceFor(company));
-        const item = { id, createdAt: new Date().toISOString(), title: title.trim(), text: text.trim(),
-          company, ...decision, ...(document && decision.status === 'verified' ? { document } : {}) };
+        const verified = decision.status === 'verified';
+        const reason = verified && !document ?
+          'Matched to an existing primary-source passage in the frozen market.' : decision.reason;
+        const item = { id, createdAt: new Date().toISOString(), title: title.trim(), text: text.trim(), company,
+          ...decision, reason, ...(verified && document ? { document } : {}) };
         await writeJson(join(feedDir, id + '.json'), item);
         feed.push(item);
+        feed.sort(entryOrder);
         return output(res, 201, item);
       }
       return output(res, 404, { error: 'Not found.' });

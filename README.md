@@ -1,6 +1,8 @@
 # IRIS
 
-IRIS is an educational research desk for an anonymized market. It connects each factual finding to a source passage, runs a bull/bear/risk debate, commits to a benchmark-relative probability, and proposes allocations for a paper portfolio. The dark workspace draws on the PromptWaves handbook's visual style.
+**PromptWaves vertical — Investment research for first-time retail investors.** IRIS is an educational research desk for a frozen, anonymized market. It screens source passages, runs Bull, Bear, and Risk positions and rebuttals, and produces a judge's probability that a company will beat its benchmark. Readers can open the passage behind each factual finding and see how the forecast affects a simulated portfolio.
+
+The default demo uses a synthetic market and deterministic replay. It requires no API key. Use hosted mode to run the agent and judge workflow with an OpenAI-compatible model. Run against the organizer's anonymized data and sealed outcomes to measure challenge performance.
 
 ## Run locally
 
@@ -12,7 +14,7 @@ npm run build
 npm start
 ```
 
-Open **http://localhost:4173**. The default desk loads a labeled synthetic market and seeded deterministic forecasts. Choose a company, open a citation, compare the agents' positions and rebuttals, or open **Paper portfolio**. On **Market Shock**, add the verified rate hike and rerun Company A17. Then add the unverified fraud allegation and suspicious document to inspect their exclusion decisions.
+Open **http://localhost:4173**. In a fresh synthetic desk, select **Company E12** and open a citation in **Research thesis**. In **Market Shock**, add **Verified rate hike** and select **Rerun analysis**. E12's forecast moves from 62% to 49%, its target drops from 10% to zero, and portfolio cash rises from 50% to 60%. Then add the fraud allegation and suspicious document and inspect **Feed decisions**. Rerunning with those items leaves the forecast unchanged. The market price chart includes a keyboard-operable date control.
 
 To use a hosted model, copy `.env.example` to `.env`, set `MODEL_MODE=hosted`, `MODEL_NAME`, and `MODEL_API_KEY`, and run `node --env-file=.env server/index.mjs`. The optional `MODEL_BASE_URL` points to an OpenAI-compatible endpoint that accepts JSON response format. Replay requires no credentials. Hosted mode runs three parallel positions, verifies the citations, runs three parallel rebuttals, verifies again, then judges and verifies the result. With evidence in every stage, that uses ten model requests per company. Hosted mode requires real provider QA before submission, including checking the provider's actual token cost and latency.
 
@@ -33,11 +35,11 @@ Run the importer while the server is stopped and restart the server when it comp
 | `documents` | Array of `{ id, kind, title, company, observedAt, passages }`. Supported kinds are `filing`, `earnings`, `price`, `macro`, `news`, and `social`. Passages are text strings. Use `company: null` for market-wide documents. |
 | `prices` | Array of `{ company, observedAt, close, volume }`. Use the manifest's benchmark code for index prices. |
 
-When reviewing a custom feed item, enter the exact supporting text and the primary-source document ID. An authorized organizer can instead enter the token configured in `ORGANIZER_TOKEN` to mark a supplied live event as organizer evidence. Use HTTPS on a hosted instance. Verified feed items link to the supporting passage after a rerun. The Evidence screen lists corpus news and social reports with verbatim corroboration and links to the primary passage when it was selected for the run. It also lists excluded passages. The static rules screen titles and passages for suspicious instructions and promotional patterns, and can miss obfuscated manipulation. In hosted mode the model receives only screened passages and the IDs of newly verified passages. Claims pass quote and entailment checks.
+When reviewing a custom feed item, enter the exact supporting text and the primary-source document ID. A match verifies the report against the frozen market. An authorized organizer can enter the token configured in `ORGANIZER_TOKEN` to provide live evidence. Only new organizer passages in the selected company's scope can trigger a shock run. Copies of frozen passages and repeated organizer items leave the evidence set unchanged. Use HTTPS on a hosted instance. The Evidence screen lists corroborated and excluded reports. Screening uses fixed rules for suspicious instructions and promotional patterns, which can miss obfuscated manipulation. Hosted claims require a verbatim quote and a separate entailment check.
 
 Paper portfolio targets rank probabilities greater than 50%, apply position and sector limits, and hold the rest in cash. A drawdown at the configured threshold blocks new buys. If the dataset includes existing paper holdings, IRIS preserves them up to the caps, moving any excess weight to cash. Stress tests show the assumed declines, estimated losses, and projected drawdown. Historical replay uses fixed target weights and visible closes, with annualized Sharpe under the daily-return and zero risk-free-rate assumptions.
 
-In the replay demo, add **Verified rate hike** once in **Market Shock**. Rerun **A17** to see its forecast move from 68% to 55% while its 10% target stays in place. Then rerun **E12** against the same feed: its forecast moves from 62% to 49%, its 10% target drops to zero, and portfolio cash goes from 50% to 60%. The comparison links to the new evidence. Earlier runs keep their original comparisons.
+Replay starts at 50% and adjusts for recent relative price momentum, bullish and bearish passages, and rate sensitivity during a verified rate hike. It abstains when it lacks two aligned price observations or cited findings. These hand-set adjustments support a repeatable demo. Their calibration depends on scoring against sealed outcomes. The Market Shock comparison links to the new passage and preserves earlier run comparisons.
 
 ## Verify and score
 
@@ -66,7 +68,7 @@ docker volume create iris-data
 docker run --rm -p 127.0.0.1:4173:4173 -v iris-data:/data iris
 ```
 
-For public deployment, run one container behind the hosting provider's HTTPS endpoint and mount persistent storage at `/data`. Run the public demo in replay mode with the built-in synthetic dataset. For an authorized hosted-model instance, set the model and organizer credentials through the hosting provider's secret settings. Keep official and sealed data out of the image. After deployment, check `/api/health` and rehearse the [Market Shock walkthrough](#import-the-frozen-market) from a fresh browser.
+For public deployment, run one container behind the hosting provider's HTTPS endpoint and mount persistent storage at `/data`. Run the public demo in replay mode with the built-in synthetic dataset. For an authorized hosted-model instance, set the model and organizer credentials through the hosting provider's secret settings. Keep official and sealed data out of the image. After deployment, check `/api/health` and rehearse the [Market Shock walkthrough](#run-locally) with a fresh data volume.
 
 Each participant submits their own non-forked repository and LinkedIn profile on Hack2Skill. For the Devfolio final, include the deployed HTTPS URL, GitHub repository, screenshots, and working demo video. Confirm the repository includes this README and both synthetic sample exports.
 

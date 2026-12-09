@@ -55,7 +55,7 @@ const pages = [
 ];
 
 function Sidebar({ tab, setTab, state, open, setOpen }) {
-  return <aside className={'sidebar' + (open ? ' sidebar-open' : '')}>
+  return <aside id="workspace-navigation" className={'sidebar' + (open ? ' sidebar-open' : '')}>
     <div className="brand"><IrisMark /><div><strong>IRIS<span>.</span></strong><small>RESEARCH TERMINAL</small></div></div>
     <div className="navigation">
       <div className="rail-label">WORKSPACE</div>
@@ -119,6 +119,11 @@ function PriceChart({ prices, company, benchmark }) {
       {dates.map((index, i) => <text key={index} x={x(index)} y="201"
         textAnchor={i === 0 ? 'start' : i === dates.length - 1 ? 'end' : 'middle'}>{dateLabel(normalized[index].date).slice(0, 6)}</text>)}
     </svg>
+    <label className="chart-scrubber">Choose a date
+      <input type="range" min={0} max={normalized.length - 1} value={active}
+        onChange={event => setFocus(event.target.valueAsNumber)}
+        aria-valuetext={`${dateLabel(point.date)}, ${company} ${point.company.toFixed(1)}, ${benchmark} ${point.index.toFixed(1)}`} />
+    </label>
   </div>;
 }
 
@@ -186,9 +191,9 @@ function Research({ state, company, run, onSource, setTab, viewRun }) {
         </details>}
       </Panel>
     </div>
-    <Panel title="Agent debate" icon="research" extra={<div className="segmented" aria-label="Debate stage">
-      <button className={debate === 'positions' ? 'selected' : ''} onClick={() => setDebate('positions')}>Positions</button>
-      <button className={debate === 'rebuttals' ? 'selected' : ''} onClick={() => setDebate('rebuttals')}>Rebuttals</button></div>}>
+    <Panel title="Agent debate" icon="research" extra={<div className="segmented" role="group" aria-label="Debate stage">
+      <button className={debate === 'positions' ? 'selected' : ''} aria-pressed={debate === 'positions'} onClick={() => setDebate('positions')}>Positions</button>
+      <button className={debate === 'rebuttals' ? 'selected' : ''} aria-pressed={debate === 'rebuttals'} onClick={() => setDebate('rebuttals')}>Rebuttals</button></div>}>
       {run?.[debate].length ? <div className="agents">{run[debate].map(({ role, claims }) =>
         <div key={role}><div className={'role ' + role.toLowerCase()}><i />{role}</div>
           <ClaimList claims={claims} onSource={onSource} /></div>)}</div> :
@@ -339,8 +344,8 @@ function SourceDialog({ passage, close }) {
     if (passage && !dialog.open) dialog.showModal();
     else if (!passage && dialog.open) dialog.close();
   }, [passage]);
-  return <dialog id="source-dialog" onClose={close} className="source-dialog">
-    {passage && <><div className="panel-heading"><h2>Source passage</h2><button className="icon-button" onClick={close} aria-label="Close source"><Icon name="close" /></button></div>
+  return <dialog id="source-dialog" aria-labelledby="source-dialog-title" onClose={close} className="source-dialog">
+    {passage && <><div className="panel-heading"><h2 id="source-dialog-title">Source passage</h2><button className="icon-button" onClick={close} aria-label="Close source"><Icon name="close" /></button></div>
       <p className="label mono">{passage.kind} · {dateLabel(passage.observedAt)}</p>
       <h3>{passage.title}</h3><blockquote>{passage.text}</blockquote>
       <p className="mono muted">Document {passage.documentId}<br />Passage {passage.id}</p></>}
@@ -389,8 +394,8 @@ function App() {
     try {
       const item = await api('/feed/items', input, token ? { 'x-organizer-token': token } : {});
       await refresh();
-      setMessage(item.status === 'verified' ? 'Evidence verified. Rerun the desk to include it.' :
-        'Feed item reviewed and excluded from analysis.');
+      setMessage(item.status !== 'verified' ? 'Feed item reviewed and excluded from analysis.' :
+        item.document ? 'Organizer evidence verified. Rerun the desk to check its effect.' : item.reason);
       return true;
     } catch (err) { setError(err.message); return false; }
     finally { setBusy(false); }
@@ -404,7 +409,8 @@ function App() {
     <Sidebar {...{ tab, setTab, state, open, setOpen }} />
     <div className="workspace">
       <header className="topbar">
-        <div><button className="icon-button mobile-menu" onClick={() => setOpen(!open)} aria-label="Toggle navigation"><Icon name="menu" /></button>
+        <div><button className="icon-button mobile-menu" onClick={() => setOpen(!open)} aria-label="Toggle navigation"
+          aria-expanded={open} aria-controls="workspace-navigation"><Icon name="menu" /></button>
           <span className="label mono">IRIS</span><span className="breadcrumb-divider">/</span><span>{title}</span></div>
         {state && <div className="top-status"><span className="dataset-tag"><i />{state.manifest.synthetic ? 'Synthetic market' : 'Anonymized market'}</span>
           <span className="model-tag">{state.mode === 'replay' ? 'Replay mode' : state.model}</span></div>}

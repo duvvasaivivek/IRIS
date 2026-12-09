@@ -3,9 +3,10 @@ const hype = /\b(?:guaranteed returns?|pump group|coordinat(?:e|ed) buying|buy n
 
 export const normalizedText = value => value.trim().replace(/\s+/g, ' ').toLowerCase();
 export const primary = kind => ['filing', 'earnings', 'macro', 'price'].includes(kind);
+const comparableText = value => normalizedText(value.normalize('NFKC').replace(/\p{Cf}/gu, ''));
 
 function exclusion(value) {
-  const text = normalizedText(value.normalize('NFKC').replace(/\p{Cf}/gu, ''));
+  const text = comparableText(value);
   if (suspiciousInstructions.test(text)) return { status: 'blocked', reason: 'Suspicious instructions in source text.' };
   if (hype.test(text)) return { status: 'blocked', reason: 'Language associated with promotional hype.' };
   return null;
@@ -54,11 +55,18 @@ export function prepareEvidence(documents, feed, company) {
         { status: 'held', reason: 'No matching primary-source passage. Excluded from analysis.' }));
     }
   }
-  const active = feed.filter(item => item.status === 'verified' && (!item.company || item.company === company))
-    .flatMap(item => {
-      const decision = classifyItem(item, eligible);
-      return decision.status === 'verified' ? [{ ...item, ...decision }] : [];
-    });
+  const seen = new Set(eligible.flatMap(doc => doc.passages.map(passage => comparableText(passage.text))));
+  const active = [];
+  for (const item of feed) {
+    if (item.status !== 'verified' || !item.document || (item.company && item.company !== company)) continue;
+    const key = comparableText(item.text);
+    if (seen.has(key)) continue;
+    const decision = classifyItem(item, [item.document]);
+    if (decision.status !== 'verified') continue;
+    seen.add(key);
+    eligible.push(item.document);
+    active.push({ ...item, ...decision });
+  }
   const priority = new Set(active.map(item => item.sourceId));
   eligible.sort((a, b) => Number(priority.has(b.id)) - Number(priority.has(a.id)));
   return { eligible, held, corroborated, active };

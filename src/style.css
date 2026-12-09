@@ -209,6 +209,8 @@ td:last-child { color: var(--lime); font-family: var(--mono); }
 .source-dialog blockquote { margin: 12px 0; border-left: 2px solid var(--lime); padding: 4px 0 4px 12px;
   line-height: 1.55; overflow-wrap: anywhere; }
 .source-dialog .mono { overflow-wrap: anywhere; }
+.chart-scrubber { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .75rem; }
+.chart-scrubber input { flex: 1; min-width: 0; accent-color: var(--lime); }
 .footer { color: var(--muted); font-size: .71rem; border-top: 1px solid var(--line); display: flex;
   align-items: baseline; gap: 10px; margin-top: 24px; padding: 13px 0; }
 .footer span { font: .7rem var(--mono); color: var(--lime); }
