@@ -44,6 +44,7 @@ In the replay demo, add **Verified rate hike** once in **Market Shock**. Rerun *
 ```sh
 npm test
 npm run build
+npm run smoke
 npm run demo:export
 npm run evaluate -- outputs/forecasts.json sealed/outcomes.json
 npm run evaluate:portfolio -- outputs/portfolio.json sealed/marks.json
@@ -53,16 +54,20 @@ Both evaluators run offline. An outcome row has `datasetId`, `company`, `event: 
 
 The [sample forecasts](outputs/forecasts.json) and [sample portfolio](outputs/portfolio.json) are generated from synthetic data. They demonstrate output formats. The official adapter, calibration, and portfolio outcome scoring depend on the organizer's actual files.
 
-The [30-second demo](outputs/iris-demo.mp4) shows the research view, a source passage, the paper portfolio, and all three shock decisions. Screenshots cover the [research desk](outputs/research-desk.png), [paper portfolio](outputs/paper-portfolio.png), [Market Shock](outputs/market-shock.png), and [mobile research desk](outputs/research-mobile.png).
+The release smoke test starts an isolated synthetic desk, loads the built JavaScript and CSS, checks a cited forecast, runs the verified rate shock, and checks the forecast and portfolio exports.
+
+Local submission media is saved under `outputs/`. Use `iris-demo.mp4` for the walkthrough and `research-desk.png`, `paper-portfolio.png`, `market-shock.png`, and `research-mobile.png` for screenshots. Upload them through the submission platform. Git excludes the media.
 
 ## Deploy and submit
 
 ```sh
 docker build -t iris .
 docker volume create iris-data
-docker run --rm -p 4173:4173 --env-file .env -v iris-data:/data iris
+docker run --rm -p 127.0.0.1:4173:4173 -v iris-data:/data iris
 ```
 
-Put the single container behind the hosting provider's HTTPS endpoint, mount the persistent volume, and configure secrets through the host. Check `/api/health` and repeat the walkthrough from a fresh browser. Store the official dataset on that volume only if permitted. For a public demo use the built-in synthetic market. Include forecasts and paper portfolio exports with the submission.
+For public deployment, run one container behind the hosting provider's HTTPS endpoint and mount persistent storage at `/data`. Run the public demo in replay mode with the built-in synthetic dataset. For an authorized hosted-model instance, set the model and organizer credentials through the hosting provider's secret settings. Keep official and sealed data out of the image. After deployment, check `/api/health` and rehearse the [Market Shock walkthrough](#import-the-frozen-market) from a fresh browser.
 
-Submit on Hack2Skill and Devfolio per the handbook. Each Hack2Skill participant needs their own non-forked repository. Devfolio requires a deployed URL, screenshots, working demo video, and GitHub repository. IRIS uses React, Vite, Node.js, and an optional OpenAI-compatible inference provider. Codex assisted in writing and testing the application. The default demo uses local deterministic replay.
+Each participant submits their own non-forked repository and LinkedIn profile on Hack2Skill. For the Devfolio final, include the deployed HTTPS URL, GitHub repository, screenshots, and working demo video. Confirm the repository includes this README and both synthetic sample exports.
+
+IRIS uses React, Vite, Node.js, and an optional OpenAI-compatible inference provider. Codex assisted in writing and testing the application. The default demo uses local deterministic replay.

@@ -9,6 +9,7 @@
     "build": "vite build --configLoader native",
     "start": "node server/index.mjs",
     "test": "node --test",
+    "smoke": "node scripts/smoke.mjs",
     "data:import": "node server/cli.mjs import",
     "evaluate": "node server/cli.mjs evaluate",
     "evaluate:portfolio": "node server/cli.mjs evaluate-portfolio",
