@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { companyEvidence } from './data.mjs';
 import { prepareEvidence } from './feed.mjs';
+import { forecastCommitment } from './commitment.mjs';
 
 const roles = {
   Bull: 'Find upside supported by the evidence.',
@@ -62,7 +63,22 @@ export function citationCandidates(claims, passages) {
 
 const verbatimClaim = source => ({ text: source.text, quote: source.text, passageId: source.id });
 
-async function hostedDebate(model, context, passages) {
+function documentedDisagreement(positions, choice) {
+  const bull = positions.find(position => position.role === 'Bull')?.claims ?? [];
+  const bear = positions.find(position => position.role === 'Bear')?.claims ?? [];
+  const preferredBull = bull.find(claim => claim.passageId === choice?.bullPassageId);
+  const preferredBear = bear.find(claim => claim.passageId === choice?.bearPassageId);
+  if (preferredBull && preferredBear && preferredBull.passageId !== preferredBear.passageId) {
+    return { bull: preferredBull, bear: preferredBear };
+  }
+  for (const upside of bull) {
+    const downside = bear.find(claim => claim.passageId !== upside.passageId);
+    if (downside) return { bull: upside, bear: downside };
+  }
+  return null;
+}
+
+async function hostedDebate(model, context, passages, onStage) {
   const format = 'Return {"claims":[{"text":"one factual statement","quote":"exact supporting substring","passageId":"id"}]}.';
   async function verifyBatch(groups) {
     const candidates = groups.flatMap(group => group.claims);
@@ -78,22 +94,32 @@ async function hostedDebate(model, context, passages) {
     let index = 0;
     return groups.map(group => ({ ...group, claims: group.claims.filter(() => supported.has(index++)) }));
   }
-  const round = async peers => verifyBatch(await Promise.all(Object.entries(roles).map(async ([role, mandate]) => {
-    const answer = await model.ask(mandate + ' ' + (peers ? 'Rebut or qualify a peer argument. ' : '') + format,
-      { ...context, peers: peers?.filter(peer => peer.role !== role) });
-    return { role, claims: citationCandidates(answer.claims, passages) };
-  })));
+  async function round(peers) {
+    const results = await Promise.allSettled(Object.entries(roles).map(async ([role, mandate]) => {
+      const answer = await model.ask(mandate + ' ' + (peers ? 'Rebut or qualify a peer argument. ' : '') + format,
+        { ...context, peers: peers?.filter(peer => peer.role !== role) });
+      return { role, claims: citationCandidates(answer.claims, passages) };
+    }));
+    const failed = results.find(result => result.status === 'rejected');
+    if (failed) throw failed.reason;
+    return verifyBatch(results.map(result => result.value));
+  }
+  onStage('positions');
   const positions = await round(null);
+  onStage('rebuttals');
   const rebuttals = await round(positions);
+  onStage('judging');
   const decision = await model.ask('You are the independent judge. Weigh the three positions and their rebuttals. ' +
-    'Use plain language. Return the same claims structure with a numeric probability from 0 to 1 ' +
-    'for the specified event, or null for insufficient evidence.', { ...context, positions, rebuttals });
+    'Use plain language. ' + format + ' Include probability as a number from 0 to 1 for the specified event, ' +
+    'or null if evidence is insufficient. Include disagreement as {"bullPassageId":"id","bearPassageId":"id"} ' +
+    'to identify the most consequential verified claims in tension, or null if none.', { ...context, positions, rebuttals });
   const [{ claims }] = await verifyBatch([{ claims: citationCandidates(decision.claims, passages) }]);
   const { probability } = decision;
   if (probability !== null && (!Number.isFinite(probability) || probability < 0 || probability > 1)) {
     throw new Error('Judge returned an invalid forecast probability.');
   }
-  return { positions, rebuttals, claims, probability: claims.length ? probability : null };
+  return { positions, rebuttals, claims, disagreement: documentedDisagreement(positions, decision.disagreement),
+    probability: claims.length ? probability : null };
 }
 
 function replayDebate(market, company, passages, active) {
@@ -120,14 +146,16 @@ function replayDebate(market, company, passages, active) {
   const probability = Math.round(100 * Math.max(0.15, Math.min(0.85, raw))) / 100;
   const makePosition = (role, source) => ({ role, claims: source ? [verbatimClaim(source)] : [] });
   const claims = [...new Set([upside, downside, risk].filter(Boolean))].map(verbatimClaim);
+  const positions = [makePosition('Bull', upside), makePosition('Bear', downside), makePosition('Risk', risk)];
   return {
-    positions: [makePosition('Bull', upside), makePosition('Bear', downside), makePosition('Risk', risk)],
+    positions, disagreement: documentedDisagreement(positions),
     rebuttals: [makePosition('Bull', downside), makePosition('Bear', upside), makePosition('Risk', risk)],
     claims, probability: claims.length && overlap.length >= 2 ? probability : null,
   };
 }
 
-export async function research({ market, company, feed = [], model, id = randomUUID() }) {
+export async function research({ market, company, feed = [], model, id = randomUUID(), onStage = () => {} }) {
+  onStage('evidence');
   const entity = market.companies.find(item => item.code === company);
   if (!entity) throw new Error('Unknown company.');
   const organizerDocuments = feed.filter(item => item.status === 'verified' && item.document &&
@@ -137,12 +165,13 @@ export async function research({ market, company, feed = [], model, id = randomU
   const passages = selectPassages(eligible, active);
   const event = { ...market.manifest.event, type: 'outperform', from: market.manifest.cutoff };
   const evidenceVersion = createHash('sha256').update(JSON.stringify({ passages, active, event })).digest('hex');
-  const decision = passages.length === 0 ? { positions: [], rebuttals: [], claims: [], probability: null } :
+  const decision = passages.length === 0 ? { positions: [], rebuttals: [], claims: [],
+    disagreement: null, probability: null } :
     model ? await hostedDebate(model, { entity, event, passages,
-      newEvidence: active.map(item => item.sourcePassageId) }, passages) :
+      newEvidence: active.map(item => item.sourcePassageId) }, passages, onStage) :
       replayDebate(market, company, passages, active);
   const probability = decision.probability;
-  return {
+  const snapshot = {
     id, createdAt: new Date().toISOString(), datasetId: market.manifest.id, synthetic: market.manifest.synthetic,
     company, event, evidenceVersion, model: model?.name || 'deterministic replay',
     analysisMode: model ? 'hosted' : 'replay', status: probability === null ? 'insufficient' : 'complete',
@@ -153,4 +182,5 @@ export async function research({ market, company, feed = [], model, id = randomU
       ' will beat ' + event.benchmark + ' over ' + event.horizonDays + ' days.',
     passages, held, corroborated, feed: active, cohort: active.length ? 'shock' : 'baseline',
   };
+  return snapshot.status === 'complete' ? { ...snapshot, commitment: forecastCommitment(snapshot) } : snapshot;
 }

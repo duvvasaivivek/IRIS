@@ -66,39 +66,50 @@ export async function createDesk({ dataDir = process.env.DATA_DIR || './runtime'
   const market = imported ?? normalizeMarket(demo);
   const fingerprint = createHash('sha256').update(JSON.stringify(market)).digest('hex').slice(0, 20);
   const location = join(dataDir, fingerprint, model ? 'hosted' : 'replay');
-  const runDir = join(location, 'runs'), feedDir = join(location, 'feed');
-  const [runs, feed] = await Promise.all([loadEntries(runDir), loadEntries(feedDir)]);
-  const job = new Map();
+  const runDir = join(location, 'runs'), feedDir = join(location, 'feed'), jobDir = join(location, 'jobs');
+  const [runs, feed, savedJobs] = await Promise.all([loadEntries(runDir), loadEntries(feedDir), loadEntries(jobDir)]);
+  const runsById = new Map(runs.map(run => [run.id, run]));
+  const jobs = new Map(savedJobs.filter(job => !runsById.has(job.id)).map(job => [job.id,
+    job.status === 'running' ? { ...job, status: 'failed', error: 'The server restarted before research finished. Retry the run.' } : job]));
   let running = false;
   if (seedDemo && !imported && !model && !runs.length) {
     for (const { code } of market.companies) {
       const snapshot = await research({ market, company: code });
       await writeJson(join(runDir, snapshot.id + '.json'), snapshot);
       runs.push(snapshot);
+      runsById.set(snapshot.id, snapshot);
     }
   }
   const companyKnown = code => market.companies.some(item => item.code === code);
   const evidenceFor = code => code ? companyEvidence(market, code) :
     market.documents.filter(doc => doc.company === null);
 
-  function startRun(company) {
+  async function startRun(company) {
     const id = randomUUID();
     running = true;
-    job.clear();
-    job.set(id, { id, company, status: 'running' });
+    const jobPath = join(jobDir, id + '.json');
+    const job = { id, company, status: 'running', stage: 'evidence', createdAt: new Date().toISOString() };
+    try { await writeJson(jobPath, job); }
+    catch (error) { running = false; throw error; }
+    jobs.set(id, job);
     const snapshot = [...feed];
     void (async () => {
       try {
-        const run = await research({ market, company, feed: snapshot, model, id });
+        const run = await research({ market, company, feed: snapshot, model, id, onStage: stage => { job.stage = stage; } });
+        job.stage = 'saving';
         await writeJson(join(runDir, id + '.json'), run);
         runs.push(run);
-        job.delete(id);
+        runsById.set(id, run);
+        jobs.delete(id);
       } catch (error) {
         console.error('Research failed:', error.message);
-        job.set(id, { id, company, status: 'failed', error: 'Research did not finish. Check the provider and retry.' });
+        const failed = { ...job, status: 'failed', error: 'Research did not finish. Check the provider and retry.' };
+        try { await writeJson(jobPath, failed); }
+        catch (saveError) { console.error('Could not save research failure:', saveError.message); }
+        jobs.set(id, failed);
       } finally { running = false; }
     })();
-    return job.get(id);
+    return job;
   }
 
   return createServer(async (req, res) => {
@@ -123,7 +134,7 @@ export async function createDesk({ dataDir = process.env.DATA_DIR || './runtime'
         }
         const runId = pathname.startsWith('/api/runs/') && pathname.slice('/api/runs/'.length);
         if (runId && idPattern.test(runId)) {
-          const run = runs.find(item => item.id === runId) || job.get(runId);
+          const run = runsById.get(runId) || jobs.get(runId);
           return output(res, run ? 200 : 404, run || { error: 'Unknown run.' });
         }
         const file = {
@@ -151,7 +162,7 @@ export async function createDesk({ dataDir = process.env.DATA_DIR || './runtime'
         const { company } = await body(req);
         if (!companyKnown(company)) return output(res, 400, { error: 'Select a known company.' });
         if (running) return output(res, 409, { error: 'A research run is already in progress.' });
-        return output(res, 202, startRun(company));
+        return output(res, 202, await startRun(company));
       }
       if (method === 'POST' && pathname === '/api/feed/items') {
         const input = await body(req);

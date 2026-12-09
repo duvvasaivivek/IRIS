@@ -1,3 +1,5 @@
+import { forecastCommitment } from './commitment.mjs';
+
 const round = value => Math.round(value * 1e9) / 1e9;
 
 export function metrics(equity) {
@@ -93,8 +95,13 @@ export function evaluateForecasts(runs, outcomes) {
   for (const run of [...runs].sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)))) {
     if (run.status !== 'complete' || !Number.isFinite(run.probability) || run.probability < 0 || run.probability > 1) {
       unscored.push(run.id);
-    } else if (earliest.has(key(run))) unscored.push(run.id);
-    else earliest.set(key(run), run);
+    } else {
+      if (Object.hasOwn(run, 'commitment') && run.commitment !== forecastCommitment(run)) {
+        throw new Error('Forecast commitment mismatch: ' + run.id);
+      }
+      if (earliest.has(key(run))) unscored.push(run.id);
+      else earliest.set(key(run), run);
+    }
   }
   let squaredError = 0, matched = 0;
   const unmatched = [];
@@ -151,7 +158,8 @@ export function evaluatePortfolio(portfolio, marks) {
 }
 
 export function forecastsCsv(runs) {
-  const header = ['id', 'datasetId', 'company', 'benchmark', 'from', 'horizonDays', 'probability', 'direction', 'status', 'cohort'];
+  const header = ['id', 'datasetId', 'company', 'type', 'benchmark', 'from', 'horizonDays', 'probability',
+    'direction', 'status', 'cohort', 'createdAt', 'evidenceVersion', 'commitment'];
   const field = value => {
     const str = String(value ?? '');
     return '"' + str.replace(/"/g, '""') + '"';

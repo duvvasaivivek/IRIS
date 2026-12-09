@@ -16,6 +16,8 @@ Open **http://localhost:4173**. The default desk loads a labeled synthetic marke
 
 To use a hosted model, copy `.env.example` to `.env`, set `MODEL_MODE=hosted`, `MODEL_NAME`, and `MODEL_API_KEY`, and run `node --env-file=.env server/index.mjs`. The optional `MODEL_BASE_URL` points to an OpenAI-compatible endpoint that accepts JSON response format. Replay requires no credentials. Hosted mode runs three parallel positions, verifies the citations, runs three parallel rebuttals, verifies again, then judges and verifies the result. With evidence in every stage, that uses ten model requests per company. Hosted mode requires real provider QA before submission, including checking the provider's actual token cost and latency.
 
+After a run, open **What the agents disagreed on** to compare the competing cited findings. Open **Forecast receipt** in **Run history** to find the run ID, cutoff, evidence version, and SHA-256 digest. Every completed rerun gets a new receipt. The digest covers the complete forecast snapshot and is checked during offline scoring. It detects changes to an exported snapshot relative to its receipt. Failed attempts have their own run status and stay out of forecast exports.
+
 ## Import the frozen market
 
 ```sh

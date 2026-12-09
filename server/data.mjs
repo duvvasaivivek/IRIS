@@ -28,6 +28,7 @@ export function normalizeMarket(raw) {
   const event = manifest.event ?? { benchmark: 'INDEX', horizonDays: 28 };
   requireField(safeCode(event.benchmark) && Number.isInteger(event.horizonDays) &&
     event.horizonDays > 0, 'Event requires a benchmark code and positive horizonDays.');
+  requireField(event.type === undefined || event.type === 'outperform', 'Supported forecast event type: outperform.');
   requireField(Array.isArray(companies) && companies.length && Array.isArray(documents) &&
     Array.isArray(prices), 'Provide companies, documents and prices arrays.');
   const codes = new Set();
@@ -65,7 +66,8 @@ export function normalizeMarket(raw) {
     date(point.date) && point.date <= manifest.cutoff && (!index || point.date > paperEquity[index - 1].date) &&
     Number.isFinite(point.value) && point.value > 0), 'Paper equity must be positive, sorted and observable by cutoff.');
   return { manifest: { id: manifest.id, cutoff: manifest.cutoff, synthetic: manifest.synthetic, paperEquity,
-    event: { benchmark: event.benchmark, horizonDays: event.horizonDays },
+    event: { benchmark: event.benchmark, horizonDays: event.horizonDays,
+      ...(event.type ? { type: event.type } : {}) },
     limits: { position: limits.position, sector: limits.sector, drawdown: limits.drawdown } },
     companies: cleanCompanies, documents: cleanDocuments, prices: cleanPrices };
 }

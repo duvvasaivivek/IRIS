@@ -47,6 +47,18 @@
         ]
       }
     ],
+    "disagreement": {
+      "bull": {
+        "text": "Order book growth reached 14% year over year following new industrial orders.",
+        "quote": "Order book growth reached 14% year over year following new industrial orders.",
+        "passageId": "A17-filing:1"
+      },
+      "bear": {
+        "text": "Management disclosed customer concentration in two large infrastructure buyers.",
+        "quote": "Management disclosed customer concentration in two large infrastructure buyers.",
+        "passageId": "A17-call:1"
+      }
+    },
     "rebuttals": [
       {
         "role": "Bull",
@@ -371,8 +383,10 @@
         "reason": "No matching primary-source passage. Excluded from analysis."
       }
     ],
+    "corroborated": [],
     "feed": [],
-    "cohort": "baseline"
+    "cohort": "baseline",
+    "commitment": "0919b46135277fcb05f56de3da5bb23f7eb02b8b82ab130cef61eea2ecc67e7e"
   },
   {
     "id": "demo-B08",
@@ -422,6 +436,18 @@
         ]
       }
     ],
+    "disagreement": {
+      "bull": {
+        "text": "Deposit growth reached 9% year over year.",
+        "quote": "Deposit growth reached 9% year over year.",
+        "passageId": "B08-filing:1"
+      },
+      "bear": {
+        "text": "Credit costs increased as delinquency rose.",
+        "quote": "Credit costs increased as delinquency rose.",
+        "passageId": "B08-filing:2"
+      }
+    },
     "rebuttals": [
       {
         "role": "Bull",
@@ -720,8 +746,10 @@
       }
     ],
     "held": [],
+    "corroborated": [],
     "feed": [],
-    "cohort": "baseline"
+    "cohort": "baseline",
+    "commitment": "8fa850fbc3ade77f16ba79aab593bb22664a9094a8074de5d03332d77c63a8be"
   },
   {
     "id": "demo-C24",
@@ -771,6 +799,18 @@
         ]
       }
     ],
+    "disagreement": {
+      "bull": {
+        "text": "New orders increased following contract renewals.",
+        "quote": "New orders increased following contract renewals.",
+        "passageId": "C24-filing:1"
+      },
+      "bear": {
+        "text": "Sales concentration remained elevated.",
+        "quote": "Sales concentration remained elevated.",
+        "passageId": "C24-filing:2"
+      }
+    },
     "rebuttals": [
       {
         "role": "Bull",
@@ -1069,8 +1109,10 @@
       }
     ],
     "held": [],
+    "corroborated": [],
     "feed": [],
-    "cohort": "baseline"
+    "cohort": "baseline",
+    "commitment": "00c3d767a5b2306e97f397db51f0567010b73425ffd0f536e8ae2ae1d8c66fcc"
   },
   {
     "id": "demo-D31",
@@ -1120,6 +1162,18 @@
         ]
       }
     ],
+    "disagreement": {
+      "bull": {
+        "text": "Distribution improved across major hubs.",
+        "quote": "Distribution improved across major hubs.",
+        "passageId": "D31-filing:1"
+      },
+      "bear": {
+        "text": "Input costs increased during the quarter.",
+        "quote": "Input costs increased during the quarter.",
+        "passageId": "D31-filing:2"
+      }
+    },
     "rebuttals": [
       {
         "role": "Bull",
@@ -1418,8 +1472,10 @@
       }
     ],
     "held": [],
+    "corroborated": [],
     "feed": [],
-    "cohort": "baseline"
+    "cohort": "baseline",
+    "commitment": "25af65aaf73a68cdf0c4946939517b5c7bcf41ea93cccaf9c427bcf898749017"
   },
   {
     "id": "demo-E12",
@@ -1463,6 +1519,7 @@
         ]
       }
     ],
+    "disagreement": null,
     "rebuttals": [
       {
         "role": "Bull",
@@ -1750,7 +1807,9 @@
       }
     ],
     "held": [],
+    "corroborated": [],
     "feed": [],
-    "cohort": "baseline"
+    "cohort": "baseline",
+    "commitment": "c5bcb2dff40e57787aaa97a05d0c2dab2d3e2c6946221ba2f7b56d4049c598ff"
   }
 ]

@@ -1,6 +1,6 @@
-id,datasetId,company,benchmark,from,horizonDays,probability,direction,status,cohort
-"demo-A17","iris-synthetic-v1","A17","INDEX","2026-06-26","28","0.68","Outperform","complete","baseline"
-"demo-B08","iris-synthetic-v1","B08","INDEX","2026-06-26","28","0.68","Outperform","complete","baseline"
-"demo-C24","iris-synthetic-v1","C24","INDEX","2026-06-26","28","0.73","Outperform","complete","baseline"
-"demo-D31","iris-synthetic-v1","D31","INDEX","2026-06-26","28","0.63","Outperform","complete","baseline"
-"demo-E12","iris-synthetic-v1","E12","INDEX","2026-06-26","28","0.62","Outperform","complete","baseline"
+id,datasetId,company,type,benchmark,from,horizonDays,probability,direction,status,cohort,createdAt,evidenceVersion,commitment
+"demo-A17","iris-synthetic-v1","A17","outperform","INDEX","2026-06-26","28","0.68","Outperform","complete","baseline","2026-06-26T00:00:00.000Z","85743148b5863090025a8bdeca671811842f7b65aede36c0ffe7b2c650ef51eb","0919b46135277fcb05f56de3da5bb23f7eb02b8b82ab130cef61eea2ecc67e7e"
+"demo-B08","iris-synthetic-v1","B08","outperform","INDEX","2026-06-26","28","0.68","Outperform","complete","baseline","2026-06-26T00:00:00.000Z","9ffce19cc3a1ae1eec551825b94b6bda03239e96d0efbe58aee238b2bdd17aa0","8fa850fbc3ade77f16ba79aab593bb22664a9094a8074de5d03332d77c63a8be"
+"demo-C24","iris-synthetic-v1","C24","outperform","INDEX","2026-06-26","28","0.73","Outperform","complete","baseline","2026-06-26T00:00:00.000Z","60f1cea4defbfa2f345a4b40638c33649bbeb0612d3350973389681e746373d9","00c3d767a5b2306e97f397db51f0567010b73425ffd0f536e8ae2ae1d8c66fcc"
+"demo-D31","iris-synthetic-v1","D31","outperform","INDEX","2026-06-26","28","0.63","Outperform","complete","baseline","2026-06-26T00:00:00.000Z","21f9d483a0a0661b45fa17f77a508c90a555f641cd58c9505d5c9ed24309c58d","25af65aaf73a68cdf0c4946939517b5c7bcf41ea93cccaf9c427bcf898749017"
+"demo-E12","iris-synthetic-v1","E12","outperform","INDEX","2026-06-26","28","0.62","Outperform","complete","baseline","2026-06-26T00:00:00.000Z","0678b764701b6cee667882a3485fa70d61bfb4e12d059667799c69c6ef181c55","c5bcb2dff40e57787aaa97a05d0c2dab2d3e2c6946221ba2f7b56d4049c598ff"

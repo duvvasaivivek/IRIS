@@ -6,6 +6,16 @@ const percentage = value => value == null ? '—' : new Intl.NumberFormat('en', 
 const dateLabel = value => value ? new Intl.DateTimeFormat('en-GB', {
   day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC',
 }).format(new Date(value)) : '—';
+const runTime = value => new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'UTC',
+}).format(new Date(value)) + ' UTC';
+const runProgress = {
+  evidence: 'Checking source passages.',
+  positions: 'The three agents are forming their positions.',
+  rebuttals: 'The agents are reviewing each other’s arguments.',
+  judging: 'The judge is weighing the debate.',
+  saving: 'Saving the forecast snapshot.',
+};
 
 const paths = {
   research: 'M3 17l5-5 4 3 7-8 M15 7h4v4', evidence: 'M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h6',
@@ -123,7 +133,7 @@ function Forecast({ run, horizon }) {
   return <Panel title="Forecast" icon="research" className="forecast-card">
     {run?.probability != null ? <>
       <div className="verdict">{run.direction}</div>
-      <div className="forecast-value">{Math.round(run.probability * 100)}<span>%</span></div>
+      <div className="forecast-value">{percentage(run.probability).slice(0, -1)}<span>%</span></div>
       <div className="probability-track"><div style={{ width: 100 * run.probability + '%' }} /></div>
       <div className="track-labels"><span>0%</span><span>50%</span><span>100%</span></div>
       <p>{run.thesis}</p>
@@ -155,13 +165,25 @@ function Research({ state, company, run, onSource, setTab, viewRun }) {
       <Panel title="Research thesis" icon="evidence" extra={<button className="text-button" onClick={() => setTab('evidence')}>All evidence <Icon name="external" size={15} /></button>}>
         <div className="thesis-info">{run?.claims.length || 0} cited findings <span>·</span> {company.sector}</div>
         <ClaimList claims={run?.claims} onSource={onSource} />
+        {run?.disagreement && <details className="run-details">
+          <summary>What the agents disagreed on</summary>
+          <div className="role bull">Bull</div><ClaimList claims={[run.disagreement.bull]} onSource={onSource} />
+          <div className="role bear">Bear</div><ClaimList claims={[run.disagreement.bear]} onSource={onSource} />
+        </details>}
       </Panel>
-      <Panel title="Run history" icon="clock">
+      <Panel title="Run history" icon="clock" extra={<a className="text-button" href="/api/exports/forecasts.json">JSON <Icon name="download" size={15} /></a>}>
         {archived.length ? <div className="history">{archived.slice(0, 5).map(entry =>
           <button key={entry.id} className={run?.id === entry.id ? 'selected-run' : ''}
-            onClick={() => viewRun(entry.id)}><span>{entry.cohort === 'shock' ? 'Market Shock' : 'Baseline'}<small>{dateLabel(entry.createdAt)}</small></span>
+            aria-pressed={run?.id === entry.id}
+            onClick={() => viewRun(entry.id)}><span>{entry.cohort === 'shock' ? 'Market Shock' : 'Baseline'}<small>{runTime(entry.createdAt)}</small></span>
             <strong>{percentage(entry.probability)}</strong><Icon name="chevron" size={14} /></button>)}</div> :
           <div className="empty">Completed runs will appear here.</div>}
+        {run?.commitment && <details className="run-details">
+          <summary>Forecast receipt</summary>
+          <dl><dt>Run ID</dt><dd>{run.id}</dd><dt>Frozen cutoff</dt><dd>{run.event.from}</dd>
+            <dt>Evidence version</dt><dd>{run.evidenceVersion}</dd>
+            <dt>Snapshot SHA-256</dt><dd>{run.commitment}</dd></dl>
+        </details>}
       </Panel>
     </div>
     <Panel title="Agent debate" icon="research" extra={<div className="segmented" aria-label="Debate stage">
@@ -304,7 +326,7 @@ function App() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [refreshing, setRefreshing] = useState(true);
-  const run = selectedRun || state?.runs.find(item => item.company === company);
+  const run = selectedRun?.company === company ? selectedRun : state?.runs.find(item => item.company === company);
   const entity = state?.companies.find(item => item.code === company);
   async function refresh() {
     const data = await api('/state');
@@ -321,6 +343,7 @@ function App() {
       do {
         await new Promise(resolve => setTimeout(resolve, 650));
         next = await api('/runs/' + job.id);
+        if (next.status === 'running') setMessage(runProgress[next.stage] || 'Research is running.');
       } while (next.status === 'running');
       if (next.status === 'failed') throw new Error(next.error);
       await refresh();

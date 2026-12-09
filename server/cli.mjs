@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { demo } from '../fixtures/demo.mjs';
 import { readJson, normalizeMarket, writeJson } from './data.mjs';
 import { research } from './research.mjs';
+import { forecastCommitment } from './commitment.mjs';
 import { evaluateForecasts, evaluatePortfolio, forecastsCsv, makePortfolio } from './portfolio.mjs';
 
 const [command, path, secondary] = process.argv.slice(2);
@@ -25,7 +26,11 @@ try {
     const snapshots = await Promise.all(market.companies.map(({ code }) => research({
       market, company: code, id: 'demo-' + code,
     })));
-    const runs = snapshots.map(run => ({ ...run, createdAt: market.manifest.cutoff + 'T00:00:00.000Z' }));
+    const runs = snapshots.map(run => {
+      const snapshot = { ...run, createdAt: market.manifest.cutoff + 'T00:00:00.000Z' };
+      if (snapshot.commitment) snapshot.commitment = forecastCommitment(snapshot);
+      return snapshot;
+    });
     await mkdir(destination, { recursive: true });
     await Promise.all([
       writeJson(join(destination, 'forecasts.json'), runs),

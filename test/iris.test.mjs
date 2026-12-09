@@ -10,6 +10,7 @@ import { classifyItem, prepareEvidence } from '../server/feed.mjs';
 import { research, citationCandidates } from '../server/research.mjs';
 import { makePortfolio, evaluateForecasts, evaluatePortfolio, metrics } from '../server/portfolio.mjs';
 import { createDesk } from '../server/index.mjs';
+import { forecastCommitment } from '../server/commitment.mjs';
 
 const market = normalizeMarket(demo);
 const temporary = await mkdtemp(join(tmpdir(), 'iris-tests-'));
@@ -98,6 +99,16 @@ test('forecast: Brier evaluation matches only the same event and earliest foreca
   assert.deepEqual(evaluateForecasts(forecasts, outcomes), {
     brier: 0.2, matched: 2, outcomeCount: 2, coverage: 1, unmatched: ['C4'], unscored: ['B3'],
   });
+});
+
+test('forecast: disagreement links to verified passages and a receipt covers the entire snapshot', async () => {
+  const run = await research({ market, company: 'A17' });
+  assert.notEqual(run.disagreement.bull.passageId, run.disagreement.bear.passageId);
+  assert.ok(Object.values(run.disagreement).every(claim => run.passages.some(p => p.id === claim.passageId)));
+  assert.equal(run.commitment, forecastCommitment(JSON.parse(JSON.stringify(run))));
+  const outcomes = [{ datasetId: run.datasetId, company: run.company, event: run.event, outcome: 1 }];
+  assert.equal(evaluateForecasts([run], outcomes).matched, 1);
+  assert.throws(() => evaluateForecasts([{ ...run, probability: 0.9 }], outcomes), /commitment mismatch/);
 });
 
 test('portfolio: cash and exposures respect limits, latest abstention removes eligibility, and a breach blocks new buys', () => {
@@ -190,8 +201,28 @@ test('shock: source provenance requires corroboration or authenticated organizer
 });
 
 test('forecast: provider errors leave no published forecast and report retryable failure', async () => {
+  const dataDir = join(temporary, 'fail');
   const model = { name: 'offline-test', async ask() { throw new Error('test provider offline'); } };
-  const api = await apiFor({ dataDir: join(temporary, 'fail'), model, seedDemo: false });
-  assert.equal((await runWith(api)).status, 'failed');
+  const api = await apiFor({ dataDir, model, seedDemo: false });
+  const failure = await runWith(api);
+  assert.equal(failure.status, 'failed');
   assert.deepEqual(await (await api('/exports/forecasts.json')).json(), []);
+  const reopened = await apiFor({ dataDir, model, seedDemo: false });
+  assert.deepEqual(await (await reopened('/runs/' + failure.id)).json(), failure);
+  assert.notEqual((await runWith(reopened)).id, failure.id);
+  assert.deepEqual(await (await reopened('/runs/' + failure.id)).json(), failure);
+});
+
+test('forecast: every rerun commits a new receipt and earlier snapshots survive a restart', async () => {
+  const dataDir = join(temporary, 'forecast-history');
+  const api = await apiFor({ dataDir, model: null, seedDemo: false });
+  const first = await runWith(api);
+  const second = await runWith(api);
+  assert.equal(first.probability, second.probability);
+  assert.notEqual(first.id, second.id);
+  assert.notEqual(first.commitment, second.commitment);
+  const reopened = await apiFor({ dataDir, model: null });
+  assert.deepEqual(await (await reopened('/runs/' + first.id)).json(), first);
+  assert.deepEqual(await (await reopened('/exports/forecasts.json')).json(), [first, second]);
+  assert.match(await (await reopened('/exports/forecasts.csv')).text(), new RegExp(first.commitment));
 });

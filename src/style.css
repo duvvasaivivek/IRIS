@@ -138,6 +138,12 @@ select option { background: #1c221e; }
   background: #1f2520; border: 1px solid var(--line); border-radius: 6px; }
 .history button strong { margin-left: auto; color: var(--lime); font: .86rem var(--mono); }
 .history button.selected-run, .history button:hover { border-color: #58684b; }
+.run-details { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; font-size: .78rem; }
+.run-details summary { color: #c1cdb8; cursor: pointer; }
+.run-details .role { margin-top: 10px; font-weight: 650; }
+.run-details dl { display: grid; gap: 4px; margin-bottom: 0; }
+.run-details dt { color: var(--muted); }
+.run-details dd { margin: 0 0 5px; font: .7rem var(--mono); overflow-wrap: anywhere; }
 .segmented { display: flex; gap: 2px; border-radius: 6px; background: #101411; border: 1px solid var(--line); padding: 2px; }
 .segmented button { border: 0; padding: 5px 8px; border-radius: 4px; background: transparent; color: var(--muted); font-size: .72rem; }
 .segmented button.selected { color: #e0edcc; background: #2a3427; }
