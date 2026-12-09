@@ -1,6 +1,9 @@
 import { forecastCommitment } from './commitment.mjs';
+import { prepareEvidence } from './feed.mjs';
 
-const round = value => Math.round(value * 1e9) / 1e9;
+const weightUnits = 1e9;
+const round = value => Math.round(value * weightUnits) / weightUnits;
+const budget = value => Math.floor(value * weightUnits);
 
 export function metrics(equity) {
   if (equity.length < 2) return null;
@@ -41,40 +44,80 @@ export function makePortfolio(market, runs, observedEquity = market.manifest.pap
   const eligible = new Map();
   for (const run of runs) {
     if (run.datasetId === market.manifest.id && run.event?.from === cutoff &&
+      (run.event.type ?? 'outperform') === (event.type ?? 'outperform') &&
       run.event.benchmark === event.benchmark && run.event.horizonDays === event.horizonDays) {
       eligible.set(run.company, run);
     }
   }
-  const ranked = [...eligible.values()].filter(item => item.status === 'complete' && item.probability > 0.5)
+  const ranked = [...eligible.values()].filter(item => item.status === 'complete' &&
+    Number.isFinite(item.probability) && item.probability > 0.5 && item.probability <= 1)
     .sort((a, b) => b.probability - a.probability || a.company.localeCompare(b.company));
+  const candidates = blocked ? (market.manifest.paperHoldings ?? []).map(item => ({
+    ...eligible.get(item.company), ...item,
+  })).sort((a, b) => b.weight - a.weight || a.company.localeCompare(b.company)) : ranked;
   const holdings = [], bySector = new Map();
-  let cash = 1;
-  if (!blocked) for (const run of ranked) {
+  let cashUnits = weightUnits;
+  for (const run of candidates) {
     const company = market.companies.find(item => item.code === run.company);
     if (!company) continue;
     const exposure = bySector.get(company.sector) || 0;
-    const weight = round(Math.min(cash, limits.position, limits.sector - exposure));
-    if (weight <= 0) continue;
-    holdings.push({ company: run.company, sector: company.sector, probability: run.probability, runId: run.id, weight });
-    cash = round(cash - weight);
-    bySector.set(company.sector, round(exposure + weight));
+    const units = Math.min(cashUnits, budget(limits.position), budget(limits.sector) - exposure,
+      blocked ? budget(run.weight) : weightUnits);
+    if (units <= 0) continue;
+    holdings.push({ company: run.company, sector: company.sector, probability: run.probability ?? null,
+      runId: run.id ?? null, weight: units / weightUnits });
+    cashUnits -= units;
+    bySector.set(company.sector, exposure + units);
   }
-  const mostExposed = [...bySector.entries()].sort((a, b) => b[1] - a[1])[0];
-  const rateExposure = holdings.filter(item => market.documents.some(doc =>
-    doc.company === item.company && ['filing', 'earnings'].includes(doc.kind) &&
-    doc.passages.some(passage => /floating.rate|rate.sensitive/i.test(passage.text))))
-    .reduce((sum, item) => sum + item.weight, 0);
+  const cash = cashUnits / weightUnits;
+  const sectors = Object.fromEntries([...bySector].map(([sector, units]) => [sector, units / weightUnits]));
+  const mostExposed = Object.entries(sectors).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+  const rateSources = holdings.flatMap(item => {
+    const documents = market.documents.filter(doc => doc.company === item.company && ['filing', 'earnings'].includes(doc.kind));
+    const { eligible } = prepareEvidence(documents, [], item.company);
+    for (const document of eligible) {
+      const passage = document.passages.find(p => /\b(?:floating.rate|rate.sensitive)\b/i.test(p.text));
+      if (passage) return [{ company: item.company, weight: item.weight, documentId: document.id, passageId: passage.id }];
+    }
+    return [];
+  });
+  const rateExposure = round(rateSources.reduce((sum, item) => sum + item.weight, 0));
   const stress = [
     { name: 'Broad selloff', assumption: 'All equities fall 10%', loss: round((1 - cash) * 0.10) },
     { name: 'Sector selloff', assumption: (mostExposed?.[0] || 'Largest sector') + ' falls 20%',
       loss: round((mostExposed?.[1] ?? 0) * 0.20) },
-    { name: 'Rate shock', assumption: 'Rate-sensitive equities fall 12%, other equities fall 3%',
+    { name: 'Rate shock', assumption: 'Equities with documented rate sensitivity fall 12%, other equities fall 3%',
       loss: round(rateExposure * 0.12 + (1 - cash - rateExposure) * 0.03) },
-  ].map(scenario => ({ ...scenario, breachesLimit: (observed?.currentDrawdown ?? 0) +
-    (1 - (observed?.currentDrawdown ?? 0)) * scenario.loss >= limits.drawdown }));
+  ].map(scenario => {
+    const currentDrawdown = observed?.currentDrawdown ?? 0;
+    const projectedDrawdown = round(currentDrawdown + (1 - currentDrawdown) * scenario.loss);
+    return { ...scenario, projectedDrawdown, breachesLimit: projectedDrawdown >= limits.drawdown };
+  });
   return {
     datasetId: market.manifest.id, synthetic: market.manifest.synthetic, cutoff, limits, cash, holdings, blocked,
-    sectors: Object.fromEntries(bySector), observed, stress, replay: replay(market, holdings, cash),
+    sectors, observed, stress, rateExposure, rateSources, replay: replay(market, holdings, cash),
+  };
+}
+
+export function compareRunImpact(market, runs, index) {
+  const run = runs[index];
+  const earlier = runs.slice(0, index);
+  const previous = earlier.findLast(item => item.company === run.company);
+  const before = makePortfolio(market, earlier);
+  const after = makePortfolio(market, runs.slice(0, index + 1));
+  const previousWeights = new Map(before.holdings.map(item => [item.company, item.weight]));
+  const nextWeights = new Map(after.holdings.map(item => [item.company, item.weight]));
+  const weights = [...new Set([...previousWeights.keys(), ...nextWeights.keys(), run.company])].sort().map(company =>
+    ({ company, before: previousWeights.get(company) ?? 0, after: nextWeights.get(company) ?? 0 }));
+  const earlierSources = new Set(previous?.feed?.map(item => item.sourcePassageId ?? item.document?.passages[0]?.id));
+  return {
+    runId: run.id, previousRunId: previous?.id ?? null, previousProbability: previous?.probability ?? null,
+    newEvidence: [...new Set((run.feed ?? []).map(item => item.sourcePassageId ?? item.document?.passages[0]?.id))]
+      .filter(id => id && !earlierSources.has(id) && run.passages.some(passage => passage.id === id)),
+    cash: { before: before.cash, after: after.cash },
+    selectedWeight: weights.find(item => item.company === run.company),
+    changedHoldings: weights.filter(item => item.before !== item.after),
+    drawdownBlocked: after.blocked,
   };
 }
 

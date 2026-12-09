@@ -28,14 +28,16 @@ Run the importer while the server is stopped and restart the server when it comp
 
 | Field | Shape |
 | --- | --- |
-| `manifest` | `{ id, cutoff, synthetic, event?, limits?, paperEquity? }`. Use date-only ISO strings. The demo event is outperforming `INDEX` over 28 days. Optional limits are fractional `position`, `sector`, and `drawdown` caps. Optional paper equity observations are sorted `{ date, value }` objects with positive values. |
+| `manifest` | `{ id, cutoff, synthetic, event?, limits?, paperEquity?, paperHoldings? }`. Use date-only ISO strings. The demo event is outperforming `INDEX` over 28 days. Optional limits are fractional `position`, `sector`, and `drawdown` caps. Optional paper equity observations are sorted `{ date, value }` objects with positive values. Optional paper holdings are `{ company, weight }` objects describing existing exposure at the cutoff. |
 | `companies` | Array of `{ code, name, sector }`. Do not add real identities or data from outside the supplied market. |
 | `documents` | Array of `{ id, kind, title, company, observedAt, passages }`. Supported kinds are `filing`, `earnings`, `price`, `macro`, `news`, and `social`. Passages are text strings. Use `company: null` for market-wide documents. |
 | `prices` | Array of `{ company, observedAt, close, volume }`. Use the manifest's benchmark code for index prices. |
 
 When reviewing a custom feed item, enter the exact supporting text and the primary-source document ID. An authorized organizer can instead enter the token configured in `ORGANIZER_TOKEN` to mark a supplied live event as organizer evidence. Use HTTPS on a hosted instance. Verified feed items link to the supporting passage after a rerun. The Evidence screen lists corpus news and social reports with verbatim corroboration and links to the primary passage when it was selected for the run. It also lists excluded passages. The static rules screen titles and passages for suspicious instructions and promotional patterns, and can miss obfuscated manipulation. In hosted mode the model receives only screened passages and the IDs of newly verified passages. Claims pass quote and entailment checks.
 
-Paper portfolio targets rank probabilities greater than 50%, apply position and sector limits, and hold the rest in cash. An observed equity drawdown at the configured threshold blocks new target allocations. Stress losses use disclosed fixed scenarios. Historical replay is a fixed-holdings illustration using visible closes, with annualized Sharpe under the daily-return and zero risk-free-rate assumptions. It does not represent out-of-sample performance.
+Paper portfolio targets rank probabilities greater than 50%, apply position and sector limits, and hold the rest in cash. A drawdown at the configured threshold blocks new buys. If the dataset includes existing paper holdings, IRIS preserves them up to the caps, moving any excess weight to cash. Stress tests show the assumed declines, estimated losses, and projected drawdown. Historical replay uses fixed target weights and visible closes, with annualized Sharpe under the daily-return and zero risk-free-rate assumptions.
+
+In the replay demo, add **Verified rate hike** once in **Market Shock**. Rerun **A17** to see its forecast move from 68% to 55% while its 10% target stays in place. Then rerun **E12** against the same feed: its forecast moves from 62% to 49%, its 10% target drops to zero, and portfolio cash goes from 50% to 60%. The comparison links to the new evidence. Earlier runs keep their original comparisons.
 
 ## Verify and score
 

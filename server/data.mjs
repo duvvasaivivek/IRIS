@@ -65,7 +65,14 @@ export function normalizeMarket(raw) {
   requireField(Array.isArray(paperEquity) && paperEquity.every((point, index) =>
     date(point.date) && point.date <= manifest.cutoff && (!index || point.date > paperEquity[index - 1].date) &&
     Number.isFinite(point.value) && point.value > 0), 'Paper equity must be positive, sorted and observable by cutoff.');
+  const paperHoldings = manifest.paperHoldings ?? [];
+  requireField(Array.isArray(paperHoldings) && paperHoldings.every(item =>
+    item && codes.has(item.company) && Number.isFinite(item.weight) && item.weight > 0) &&
+    new Set(paperHoldings.map(item => item.company)).size === paperHoldings.length &&
+    paperHoldings.reduce((sum, item) => sum + item.weight, 0) <= 1 + Number.EPSILON,
+  'Paper holdings must contain unique company codes and positive weights totaling at most one.');
   return { manifest: { id: manifest.id, cutoff: manifest.cutoff, synthetic: manifest.synthetic, paperEquity,
+    ...(paperHoldings.length ? { paperHoldings: paperHoldings.map(({ company, weight }) => ({ company, weight })) } : {}),
     event: { benchmark: event.benchmark, horizonDays: event.horizonDays,
       ...(event.type ? { type: event.type } : {}) },
     limits: { position: limits.position, sector: limits.sector, drawdown: limits.drawdown } },

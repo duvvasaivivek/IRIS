@@ -58,19 +58,37 @@
       "name": "Broad selloff",
       "assumption": "All equities fall 10%",
       "loss": 0.05,
+      "projectedDrawdown": 0.05,
       "breachesLimit": false
     },
     {
       "name": "Sector selloff",
       "assumption": "Industrials falls 20%",
       "loss": 0.04,
+      "projectedDrawdown": 0.04,
       "breachesLimit": false
     },
     {
       "name": "Rate shock",
-      "assumption": "Rate-sensitive equities fall 12%, other equities fall 3%",
+      "assumption": "Equities with documented rate sensitivity fall 12%, other equities fall 3%",
       "loss": 0.033,
+      "projectedDrawdown": 0.033,
       "breachesLimit": false
+    }
+  ],
+  "rateExposure": 0.2,
+  "rateSources": [
+    {
+      "company": "A17",
+      "weight": 0.1,
+      "documentId": "A17-filing",
+      "passageId": "A17-filing:3"
+    },
+    {
+      "company": "E12",
+      "weight": 0.1,
+      "documentId": "E12-filing",
+      "passageId": "E12-filing:2"
     }
   ],
   "replay": {

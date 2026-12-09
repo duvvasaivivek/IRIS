@@ -7,7 +7,7 @@ import { demo, demoScenarios } from '../fixtures/demo.mjs';
 import { normalizeMarket, companyEvidence, readJson, writeJson } from './data.mjs';
 import { classifyItem } from './feed.mjs';
 import { hostedModel, research } from './research.mjs';
-import { forecastsCsv, makePortfolio } from './portfolio.mjs';
+import { compareRunImpact, forecastsCsv, makePortfolio } from './portfolio.mjs';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
@@ -83,6 +83,7 @@ export async function createDesk({ dataDir = process.env.DATA_DIR || './runtime'
   const companyKnown = code => market.companies.some(item => item.code === code);
   const evidenceFor = code => code ? companyEvidence(market, code) :
     market.documents.filter(doc => doc.company === null);
+  let portfolio = makePortfolio(market, runs);
 
   async function startRun(company) {
     const id = randomUUID();
@@ -97,9 +98,11 @@ export async function createDesk({ dataDir = process.env.DATA_DIR || './runtime'
       try {
         const run = await research({ market, company, feed: snapshot, model, id, onStage: stage => { job.stage = stage; } });
         job.stage = 'saving';
+        const nextPortfolio = makePortfolio(market, [...runs, run]);
         await writeJson(join(runDir, id + '.json'), run);
         runs.push(run);
         runsById.set(id, run);
+        portfolio = nextPortfolio;
         jobs.delete(id);
       } catch (error) {
         console.error('Research failed:', error.message);
@@ -127,10 +130,16 @@ export async function createDesk({ dataDir = process.env.DATA_DIR || './runtime'
             sourceCount: market.documents.length, feed: [...feed].reverse(),
             runs: [...latest.values()], history: runs.slice(-40).reverse().map(({ id, company, probability,
               createdAt, cohort, status }) => ({ id, company, probability, createdAt, cohort, status })),
-            portfolio: makePortfolio(market, runs), model: model?.name ?? 'Deterministic replay',
+            portfolio, model: model?.name ?? 'Deterministic replay',
             mode: model ? 'hosted' : 'replay', scenarios: market.manifest.synthetic && !imported ?
               Object.entries(demoScenarios).map(([id, item]) => ({ id, title: item.title })) : [],
           });
+        }
+        const impactMatch = pathname.match(/^\/api\/runs\/([a-f0-9-]{36})\/impact$/);
+        if (impactMatch) {
+          const index = runs.findIndex(item => item.id === impactMatch[1]);
+          return index < 0 ? output(res, 404, { error: 'No completed run to compare.' }) :
+            output(res, 200, compareRunImpact(market, runs, index));
         }
         const runId = pathname.startsWith('/api/runs/') && pathname.slice('/api/runs/'.length);
         if (runId && idPattern.test(runId)) {
@@ -140,7 +149,7 @@ export async function createDesk({ dataDir = process.env.DATA_DIR || './runtime'
         const file = {
           '/api/exports/forecasts.json': () => runs,
           '/api/exports/forecasts.csv': () => forecastsCsv(runs),
-          '/api/exports/portfolio.json': () => makePortfolio(market, runs),
+          '/api/exports/portfolio.json': () => portfolio,
         }[pathname];
         if (file) return output(res, 200, file(), {
           'content-disposition': 'attachment; filename="' + pathname.split('/').at(-1) + '"',

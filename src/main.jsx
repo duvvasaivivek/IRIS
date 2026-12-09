@@ -229,7 +229,7 @@ function Portfolio({ portfolio }) {
       <div><span>DRAWDOWN LIMIT</span><strong>{percentage(portfolio.limits.drawdown)}</strong></div>
     </div>
     <Panel title="Target holdings" icon="portfolio" extra={<a className="text-button" href="/api/exports/portfolio.json">Export JSON <Icon name="download" size={15} /></a>}>
-      {portfolio.blocked && <div className="notice">The observed drawdown reached the limit. New allocations are blocked.</div>}
+      {portfolio.blocked && <div className="notice">The observed drawdown reached the limit. IRIS blocks new buys and keeps existing paper holdings within the position and sector caps.</div>}
       {portfolio.holdings.length ? <div className="table-wrap"><table><thead><tr>
         <th>Company</th><th>Sector</th><th>Probability</th><th>Target weight</th></tr></thead><tbody>
           {portfolio.holdings.map(item => <tr key={item.company}><td>{item.company}</td><td>{item.sector}</td>
@@ -239,12 +239,16 @@ function Portfolio({ portfolio }) {
     </Panel>
     <div className="research-grid">
       <Panel title="Stress tests" icon="shock"><ul className="claims">{portfolio.stress.map(scenario =>
-        <li key={scenario.name}><span><strong>{scenario.name}</strong><small>{scenario.assumption}{scenario.breachesLimit ? ' · Breaches limit' : ''}</small></span>
+        <li key={scenario.name}><span><strong>{scenario.name}</strong><small>{scenario.assumption}</small>
+          <small>Projected drawdown {percentage(scenario.projectedDrawdown)} · {scenario.breachesLimit ? 'Limit reached' : 'Within limit'}</small></span>
           <strong className="loss">−{percentage(scenario.loss)}</strong></li>)}</ul></Panel>
       <Panel title="Portfolio metrics" icon="research">
         {(portfolio.observed || portfolio.replay) ? <div className="metrics">
           {[[portfolio.observed, 'Observed paper equity'], [portfolio.replay, 'Historical replay']].filter(([value]) => value).map(([value, name]) =>
-            <div key={name}><strong>{name}</strong><dl><dt>Drawdown</dt><dd>{percentage(value.drawdown)}</dd>
+            <div key={name}><strong>{name}</strong><dl>
+              <dt>Total return</dt><dd>{percentage(value.totalReturn)}</dd>
+              <dt>Maximum drawdown</dt><dd>{percentage(value.drawdown)}</dd>
+              {name === 'Observed paper equity' && <><dt>Current drawdown</dt><dd>{percentage(value.currentDrawdown)}</dd></>}
               <dt>Sharpe ratio</dt><dd>{value.sharpe == null ? '—' : value.sharpe.toFixed(2)}</dd></dl></div>)}
         </div> : <div className="empty">Metrics appear when enough portfolio observations are available.</div>}
       </Panel>
@@ -258,10 +262,21 @@ function Shock({ state, company, run, addItem, runDesk, busy, onSource }) {
   const [sourceId, setSourceId] = useState('');
   const [token, setToken] = useState('');
   const [scope, setScope] = useState('company');
-  const completed = state.history.filter(item => item.company === company.code && item.status === 'complete');
-  const selectedIndex = completed.findIndex(item => item.id === run?.id);
-  const baseline = selectedIndex < 0 ? completed[0] : completed[selectedIndex + 1];
-  const difference = run?.probability != null && baseline ? Math.round((run.probability - baseline.probability) * 100) : null;
+  const [comparison, setComparison] = useState(null);
+  const [comparisonError, setComparisonError] = useState('');
+  const runId = run?.id;
+  useEffect(() => {
+    let current = true;
+    setComparisonError('');
+    if (runId) api('/runs/' + runId + '/impact')
+      .then(result => { if (current) setComparison(result); })
+      .catch(error => { if (current) setComparisonError(error.message); });
+    return () => { current = false; };
+  }, [runId]);
+  const impact = comparison?.runId === runId ? comparison : null;
+  const difference = run?.probability != null && impact?.previousProbability != null ?
+    Number(((run.probability - impact.previousProbability) * 100).toFixed(2)) : null;
+  const weightChange = pair => percentage(pair.before) + ' → ' + percentage(pair.after);
   return <div className="research-grid shock-grid">
     <div className="stack"><Panel title="Add a feed item" icon="shock">
       {!!state.scenarios.length && <div className="presets"><span className="label mono">DEMO SCENARIOS</span>
@@ -284,12 +299,29 @@ function Shock({ state, company, run, addItem, runDesk, busy, onSource }) {
       </form>
     </Panel></div>
     <div className="stack"><Panel title="Forecast comparison" icon="research">
-      <div className="comparison"><div><span>PREVIOUS RUN</span><strong>{percentage(baseline?.probability)}</strong></div>
+      <div className="comparison"><div><span>PREVIOUS RUN</span><strong>{percentage(impact?.previousProbability)}</strong></div>
         <Icon name="arrow" /><div><span>SELECTED RUN</span><strong>{percentage(run?.probability)}</strong></div></div>
-      <p className="muted">{difference === null ? 'Run the desk to compare forecasts.' :
+      <p className="muted">{difference === null ? (impact?.previousRunId ?
+        'Both runs need a forecast probability to compare them.' : 'Two runs for this company are needed to compare forecasts.') :
         difference === 0 ? 'The forecast probability stayed the same.' :
-          'The forecast moved ' + Math.abs(difference) + ' percentage points ' + (difference > 0 ? 'higher.' : 'lower.')}</p>
+          'The forecast moved ' + Math.abs(difference) + (Math.abs(difference) === 1 ? ' percentage point ' : ' percentage points ') +
+          (difference > 0 ? 'higher.' : 'lower.')}</p>
+      {!!impact?.newEvidence.length && <ul className="claims impact-evidence">{impact.newEvidence.map(id => <li key={id}>
+        <span>{run.passages.find(passage => passage.id === id)?.title}<small>New verified evidence</small></span>
+        <button className="source-tag" onClick={() => onSource(id)}>Open new evidence</button>
+      </li>)}</ul>}
       <button className="secondary" onClick={runDesk} disabled={busy}><Icon name="play" size={15} /> Rerun analysis</button>
+    </Panel><Panel title="Portfolio impact" icon="portfolio">
+      {impact ? <>
+        <dl className="impact-weights"><dt>Cash weight</dt><dd>{weightChange(impact.cash)}</dd>
+          <dt>{company.code} target weight</dt><dd>{weightChange(impact.selectedWeight)}</dd>
+          {impact.changedHoldings.filter(item => item.company !== company.code).map(item =>
+            <React.Fragment key={item.company}><dt>{item.company} target weight</dt><dd>{weightChange(item)}</dd></React.Fragment>)}</dl>
+        <p className="muted">{impact.drawdownBlocked ? 'New buys are blocked by the drawdown limit.' :
+          impact.changedHoldings.length ? 'The paper portfolio changed its target allocations.' :
+            'The paper portfolio kept the same target allocations.'}</p>
+      </> : <p className="empty" role={comparisonError ? 'alert' : undefined}>
+        {comparisonError || (runId ? 'Loading portfolio comparison…' : 'Run the desk to compare paper allocations.')}</p>}
     </Panel><Panel title="Feed decisions" icon="evidence">
       {state.feed.length ? <ul className="claims">{state.feed.map(item => <li key={item.id}><span><strong>{item.title}</strong>
         <small>{item.company || 'Whole market'} · {item.reason}</small>

@@ -198,6 +198,10 @@ td:last-child { color: var(--lime); font-family: var(--mono); }
 .feed-form .primary { justify-self: start; }
 .comparison { display: flex; align-items: center; gap: 20px; margin-top: 18px; }
 .comparison + p { margin: 10px 0 14px; }
+.impact-evidence { margin-bottom: 14px; }
+.impact-weights { display: grid; grid-template-columns: 1fr auto; gap: 8px; font-size: .8rem; }
+.impact-weights dt { color: var(--muted); }
+.impact-weights dd { margin: 0; color: var(--lime); font-family: var(--mono); white-space: nowrap; }
 .source-dialog { width: min(540px, calc(100vw - 28px)); background: #1c221d; color: #edf1e7; border: 1px solid #465544;
   border-radius: 12px; padding: 20px; }
 .source-dialog::backdrop { background: #080b08ba; }

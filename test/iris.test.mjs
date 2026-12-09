@@ -132,6 +132,37 @@ test('portfolio: cash and exposures respect limits, latest abstention removes el
   assert.equal(paused.cash, 1);
 });
 
+test('portfolio: a drawdown freeze preserves existing exposure within caps and blocks a new position', async () => {
+  const raw = structuredClone(demo);
+  raw.manifest.paperHoldings = [{ company: 'A17', weight: 0.12 }, { company: 'E12', weight: 0.07 }];
+  raw.manifest.paperEquity = [{ date: '2026-06-25', value: 100 }, { date: '2026-06-26', value: 89 }];
+  const frozenMarket = normalizeMarket(raw);
+  const run = await research({ market: frozenMarket, company: 'C24' });
+  const portfolio = makePortfolio(frozenMarket, [run]);
+  assert.equal(portfolio.blocked, true);
+  assert.deepEqual(portfolio.holdings.map(({ company, weight }) => ({ company, weight })),
+    [{ company: 'A17', weight: 0.1 }, { company: 'E12', weight: 0.07 }]);
+  assert.equal(portfolio.cash, 0.83);
+  assert.equal(portfolio.stress[0].loss, 0.017);
+  assert.equal(portfolio.stress[0].projectedDrawdown, 0.12513);
+  assert.equal(portfolio.stress[0].breachesLimit, true);
+  assert.equal(portfolio.rateExposure, 0.17);
+  assert.equal(portfolio.rateSources[0].passageId, 'A17-filing:3');
+  assert.ok(Math.abs(metrics([100, 110, 110]).sharpe - Math.sqrt(126)) < 1e-9);
+});
+
+test('portfolio: risk caps round down and duplicate or oversized paper holdings are rejected', async () => {
+  const raw = structuredClone(demo);
+  raw.manifest.limits = { position: 0.1000000009, sector: 0.25, drawdown: 0.1 };
+  const precise = normalizeMarket(raw);
+  const run = await research({ market: precise, company: 'A17' });
+  assert.ok(makePortfolio(precise, [run]).holdings[0].weight <= raw.manifest.limits.position);
+  raw.manifest.paperHoldings = [{ company: 'A17', weight: 0.2 }, { company: 'A17', weight: 0.3 }];
+  assert.throws(() => normalizeMarket(raw), /unique company codes/);
+  raw.manifest.paperHoldings = [{ company: 'A17', weight: 1.1 }];
+  assert.throws(() => normalizeMarket(raw), /totaling at most one/);
+});
+
 test('portfolio: sealed valuation uses cutoff marks and discloses missing sessions', () => {
   const portfolio = { cutoff: '2026-06-26', cash: 0.8, holdings: [
     { company: 'A17', weight: 0.1 }, { company: 'B08', weight: 0.1 },
@@ -182,14 +213,27 @@ test('shock: real update changes the demo forecast; fraud and poisoned content c
   assert.equal(shock.cohort, 'shock');
   assert.ok(shock.probability < snapshot.probability);
   assert.ok(shock.claims.some(claim => claim.text.includes('50 basis points')));
+  const firstImpact = await (await api('/runs/' + shock.id + '/impact')).json();
+  assert.equal(firstImpact.previousRunId, snapshot.id);
+  assert.deepEqual(firstImpact.cash, { before: 0.5, after: 0.5 });
+  assert.deepEqual(firstImpact.changedHoldings, []);
+  assert.equal(firstImpact.newEvidence.length, 1);
   assert.equal((await (await api('/feed/items', { scenario: 'fraud' })).json()).status, 'held');
   assert.equal((await (await api('/feed/items', { scenario: 'hype' })).json()).status, 'blocked');
   assert.equal((await (await api('/feed/items', { scenario: 'poisoned' })).json()).status, 'blocked');
   const subsequent = await runWith(api);
   assert.equal(subsequent.probability, shock.probability);
   assert.equal(subsequent.evidenceVersion, shock.evidenceVersion);
+  const subsequentImpact = await (await api('/runs/' + subsequent.id + '/impact')).json();
+  assert.deepEqual(subsequentImpact.newEvidence, []);
+  assert.deepEqual(subsequentImpact.changedHoldings, []);
+  const e12 = await runWith(api, 'E12');
+  const changed = await (await api('/runs/' + e12.id + '/impact')).json();
+  assert.deepEqual(changed.cash, { before: 0.5, after: 0.6 });
+  assert.deepEqual(changed.changedHoldings, [{ company: 'E12', before: 0.1, after: 0 }]);
   const nextDesk = await apiFor({ dataDir, model: null });
   assert.deepEqual(await (await nextDesk('/runs/' + snapshot.id)).json(), snapshot);
+  assert.deepEqual(await (await nextDesk('/runs/' + shock.id + '/impact')).json(), firstImpact);
   assert.match(await (await nextDesk('/exports/forecasts.csv')).text(), /A17/);
 });
 
