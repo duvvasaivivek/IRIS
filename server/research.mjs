@@ -38,12 +38,12 @@ export function hostedModel(env = process.env) {
 }
 
 function selectPassages(documents, active) {
-  const matching = new Set(active.map(item => item.text.trim().toLowerCase()));
+  const matching = new Set(active.map(item => item.sourcePassageId));
   return documents.flatMap(doc => doc.passages.map((passage, index) => ({
     ...passage, documentId: doc.id, title: doc.title, kind: doc.kind,
     observedAt: doc.observedAt, position: index,
   }))).sort((a, b) =>
-    Number(matching.has(b.text.toLowerCase())) - Number(matching.has(a.text.toLowerCase())) ||
+    Number(matching.has(b.id)) - Number(matching.has(a.id)) ||
     a.position - b.position || b.observedAt.localeCompare(a.observedAt)
   ).slice(0, 64);
 }
@@ -101,9 +101,10 @@ function replayDebate(market, company, passages, active) {
   const first = match => scoped.find(passage => match.test(passage.text));
   const upside = first(/growth|improved|new orders|increased/i) || scoped.find(p => p.kind === 'filing');
   const downside = first(/margin pressure|slower|declined|concentration|costs/i);
-  const shock = active.map(item => scoped.find(passage => passage.documentId === item.sourceId &&
-    passage.text.trim().toLowerCase() === item.text.trim().toLowerCase())).find(Boolean);
-  const risk = shock || first(/rates|debt|risk|uncertain/i);
+  const livePassages = [...active].reverse().flatMap(item =>
+    scoped.filter(passage => passage.id === item.sourcePassageId));
+  const rateShock = livePassages.find(passage => /rate.*(?:raised|hike)|raised.*rate/i.test(passage.text));
+  const risk = rateShock || livePassages[0] || first(/rates|debt|risk|uncertain/i);
   const rows = code => market.prices.filter(row => row.company === code).slice(-8);
   const stock = rows(company);
   const index = rows(market.manifest.event.benchmark);
@@ -114,7 +115,6 @@ function replayDebate(market, company, passages, active) {
   const momentum = overlap.length < 2 ? 0 : latest.close / earliest.close -
     indexByDate.get(latest.observedAt).close / indexByDate.get(earliest.observedAt).close;
   const rateSensitive = scoped.some(passage => /floating.rate|rate.sensitive/i.test(passage.text));
-  const rateShock = shock && /rate.*(?:raised|hike)|raised.*rate/i.test(shock.text);
   const raw = 0.5 + 2 * momentum + (upside ? 0.035 : 0) - (downside ? 0.02 : 0) -
     (rateSensitive && rateShock ? 0.13 : 0);
   const probability = Math.round(100 * Math.max(0.15, Math.min(0.85, raw))) / 100;
@@ -132,12 +132,14 @@ export async function research({ market, company, feed = [], model, id = randomU
   if (!entity) throw new Error('Unknown company.');
   const organizerDocuments = feed.filter(item => item.status === 'verified' && item.document &&
     (!item.company || item.company === company)).map(item => item.document);
-  const { eligible, held, active } = prepareEvidence([...companyEvidence(market, company), ...organizerDocuments], feed, company);
+  const { eligible, held, corroborated, active } = prepareEvidence(
+    [...companyEvidence(market, company), ...organizerDocuments], feed, company);
   const passages = selectPassages(eligible, active);
   const event = { ...market.manifest.event, type: 'outperform', from: market.manifest.cutoff };
   const evidenceVersion = createHash('sha256').update(JSON.stringify({ passages, active, event })).digest('hex');
   const decision = passages.length === 0 ? { positions: [], rebuttals: [], claims: [], probability: null } :
-    model ? await hostedDebate(model, { entity, event, passages, active }, passages) :
+    model ? await hostedDebate(model, { entity, event, passages,
+      newEvidence: active.map(item => item.sourcePassageId) }, passages) :
       replayDebate(market, company, passages, active);
   const probability = decision.probability;
   return {
@@ -149,6 +151,6 @@ export async function research({ market, company, feed = [], model, id = randomU
     thesis: probability === null ? 'There is insufficient supported evidence to publish a probability.' :
       'The research desk assigns a ' + Math.round(probability * 100) + '% chance that ' + company +
       ' will beat ' + event.benchmark + ' over ' + event.horizonDays + ' days.',
-    passages, held, feed: active, cohort: active.length ? 'shock' : 'baseline',
+    passages, held, corroborated, feed: active, cohort: active.length ? 'shock' : 'baseline',
   };
 }

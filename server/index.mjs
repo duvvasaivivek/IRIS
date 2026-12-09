@@ -168,7 +168,7 @@ export async function createDesk({ dataDir = process.env.DATA_DIR || './runtime'
           id: 'organizer:' + id, kind: 'macro', title: title.trim(), company, observedAt: market.manifest.cutoff,
           passages: [{ id: 'organizer:' + id + ':1', text: text.trim() }],
         } : null;
-        const decision = classifyItem({ text, sourceId: document?.id ?? sourceId },
+        const decision = classifyItem({ title, text, sourceId: document?.id ?? sourceId },
           document ? [document] : evidenceFor(company));
         const item = { id, createdAt: new Date().toISOString(), title: title.trim(), text: text.trim(),
           company, ...decision, ...(document && decision.status === 'verified' ? { document } : {}) };

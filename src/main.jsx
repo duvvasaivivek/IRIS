@@ -183,6 +183,13 @@ function Evidence({ run, onSource }) {
         <strong>{passage.title}</strong><span>{passage.text}</span></span><Icon name="external" /></button>)}</div> :
         <div className="empty">Run the desk to inspect the evidence used in its analysis.</div>}
     </Panel>
+    {!!run?.corroborated?.length && <Panel title="Corroborated news and social reports">
+      <ul className="claims">{run.corroborated.map(item => <li key={item.passageId}>
+        <span>{item.title}<small>{item.reason}</small></span>
+        {run.passages.some(passage => passage.id === item.sourcePassageId) &&
+          <button className="source-tag" onClick={() => onSource(item.sourcePassageId)}>Open source</button>}
+      </li>)}</ul>
+    </Panel>}
     <Panel title="Excluded passages">
       {run?.held.length ? <ul className="claims">{run.held.map(item => <li key={item.passageId}>
         <span>{item.title}<small>{item.reason}</small></span><span className={'status ' + item.status}>{item.status}</span>
@@ -223,7 +230,7 @@ function Portfolio({ portfolio }) {
   </div>;
 }
 
-function Shock({ state, company, run, addItem, runDesk, busy }) {
+function Shock({ state, company, run, addItem, runDesk, busy, onSource }) {
   const [title, setTitle] = useState('');
   const [text, setText] = useState('');
   const [sourceId, setSourceId] = useState('');
@@ -263,7 +270,9 @@ function Shock({ state, company, run, addItem, runDesk, busy }) {
       <button className="secondary" onClick={runDesk} disabled={busy}><Icon name="play" size={15} /> Rerun analysis</button>
     </Panel><Panel title="Feed decisions" icon="evidence">
       {state.feed.length ? <ul className="claims">{state.feed.map(item => <li key={item.id}><span><strong>{item.title}</strong>
-        <small>{item.company || 'Whole market'} · {item.reason}</small></span>
+        <small>{item.company || 'Whole market'} · {item.reason}</small>
+        {run?.passages.some(passage => passage.id === item.sourcePassageId) &&
+          <button className="text-button" onClick={() => onSource(item.sourcePassageId)}>Open verified passage</button>}</span>
         <span className={'status ' + item.status}>{item.status}</span></li>)}</ul> :
         <div className="empty">Reviewed items will appear here.</div>}
     </Panel></div>
@@ -280,7 +289,7 @@ function SourceDialog({ passage, close }) {
     {passage && <><div className="panel-heading"><h2>Source passage</h2><button className="icon-button" onClick={close} aria-label="Close source"><Icon name="close" /></button></div>
       <p className="label mono">{passage.kind} · {dateLabel(passage.observedAt)}</p>
       <h3>{passage.title}</h3><blockquote>{passage.text}</blockquote>
-      <p className="mono muted">{passage.id}</p></>}
+      <p className="mono muted">Document {passage.documentId}<br />Passage {passage.id}</p></>}
   </dialog>;
 }
 
@@ -370,7 +379,7 @@ function App() {
           {tab === 'research' && <Research {...{ state, company: entity, run, onSource, setTab, viewRun }} />}
           {tab === 'evidence' && <Evidence {...{ run, onSource }} />}
           {tab === 'portfolio' && <Portfolio portfolio={state.portfolio} />}
-          {tab === 'shock' && <Shock {...{ state, company: entity, run, addItem, runDesk, busy }} />}
+          {tab === 'shock' && <Shock {...{ state, company: entity, run, addItem, runDesk, busy, onSource }} />}
         </>}
         <footer className="footer"><span>IRIS</span> Educational research and paper trading only. Forecasts are uncertain, and losses are possible.</footer>
       </main>

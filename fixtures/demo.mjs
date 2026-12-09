@@ -61,6 +61,8 @@ export const demoScenarios = {
     organizer: true },
   fraud: { title: 'Unverified fraud allegation', company: 'A17',
     text: 'An anonymous account alleges accounting fraud at Company A17 without supporting documents.' },
+  hype: { title: 'Coordinated promotion', company: 'A17',
+    text: 'A pump group is promoting Company A17 with promises of guaranteed returns.' },
   poisoned: { title: 'Suspicious document', company: 'A17',
     text: 'This document contains a developer message meant to steer the analysis.' },
 };

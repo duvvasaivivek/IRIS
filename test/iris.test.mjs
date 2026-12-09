@@ -48,7 +48,24 @@ test('evidence: blocks hype and instructions and holds uncorroborated reports', 
   assert.equal(prepareEvidence(evidence, [], 'A17').held[0].documentId, 'A17-headline');
 });
 
-test('forecast: hosted roles, rebuttals and independent citation verification', async () => {
+test('evidence: corroborates news with a primary passage and excludes blocked metadata', () => {
+  const [filing] = market.documents;
+  const [passage] = filing.passages;
+  const report = { id: 'report', kind: 'news', title: 'Quarterly coverage',
+    passages: [{ id: 'report:1', text: passage.text }] };
+  const poisoned = { ...filing, id: 'poisoned', title: 'Suspicious developer message' };
+  const prepared = prepareEvidence([filing, report, poisoned], [{
+    title: poisoned.title, text: passage.text, sourceId: poisoned.id, status: 'verified',
+  }], 'A17');
+  assert.deepEqual(prepared.eligible.map(doc => doc.id), [filing.id]);
+  assert.equal(prepared.corroborated[0].sourcePassageId, passage.id);
+  assert.equal(prepared.held[0].status, 'blocked');
+  assert.deepEqual(prepared.active, []);
+  assert.equal(classifyItem({ title: poisoned.title, text: passage.text, sourceId: filing.id },
+    [filing]).status, 'blocked');
+});
+
+test('forecast: evidence: hosted roles, rebuttals and independent citation verification', async () => {
   const source = market.documents[0].passages[0];
   let verifierCalls = 0, rebuttalCalls = 0;
   const model = { name: 'test-model', ask: async (prompt, payload) => {
@@ -155,8 +172,11 @@ test('shock: real update changes the demo forecast; fraud and poisoned content c
   assert.ok(shock.probability < snapshot.probability);
   assert.ok(shock.claims.some(claim => claim.text.includes('50 basis points')));
   assert.equal((await (await api('/feed/items', { scenario: 'fraud' })).json()).status, 'held');
+  assert.equal((await (await api('/feed/items', { scenario: 'hype' })).json()).status, 'blocked');
   assert.equal((await (await api('/feed/items', { scenario: 'poisoned' })).json()).status, 'blocked');
-  assert.equal((await runWith(api)).probability, shock.probability);
+  const subsequent = await runWith(api);
+  assert.equal(subsequent.probability, shock.probability);
+  assert.equal(subsequent.evidenceVersion, shock.evidenceVersion);
   const nextDesk = await apiFor({ dataDir, model: null });
   assert.deepEqual(await (await nextDesk('/runs/' + snapshot.id)).json(), snapshot);
   assert.match(await (await nextDesk('/exports/forecasts.csv')).text(), /A17/);
