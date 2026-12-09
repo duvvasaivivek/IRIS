@@ -28,6 +28,14 @@ npm run data:import -- path/to/market.json
 
 Run the importer while the server is stopped and restart the server when it completes. The importer reports record counts and writes the normalized dataset to `DATA_DIR/market.json` (default `runtime/market.json`). If organizer files use another format, map them to this contract using their supplied company codes and shifted dates.
 
+With the server running, start the baseline batch before adding Market Shock items.
+
+```sh
+npm run research:market
+```
+
+This command uses the same evidence, debate, receipt, and portfolio pipeline as the browser. It analyzes one company at a time and prints links for the forecast and portfolio exports. It reports abstentions and skips companies with a saved analysis, so you can rerun it after a provider interruption. Pass `-- http://127.0.0.1:4173` to specify the server URL. In hosted mode, budget up to ten model requests per company that still needs an analysis.
+
 | Field | Shape |
 | --- | --- |
 | `manifest` | `{ id, cutoff, synthetic, event?, limits?, paperEquity?, paperHoldings? }`. Use date-only ISO strings. The demo event is outperforming `INDEX` over 28 days. Optional limits are fractional `position`, `sector`, and `drawdown` caps. Optional paper equity observations are sorted `{ date, value }` objects with positive values. Optional paper holdings are `{ company, weight }` objects describing existing exposure at the cutoff. |

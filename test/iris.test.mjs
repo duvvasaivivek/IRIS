@@ -4,6 +4,9 @@ import { mkdtemp } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { once } from 'node:events';
+import { execFile } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { demo } from '../fixtures/demo.mjs';
 import { normalizeMarket, companyEvidence } from '../server/data.mjs';
 import { classifyItem, prepareEvidence } from '../server/feed.mjs';
@@ -203,6 +206,29 @@ async function runWith(api, company = 'A17') {
   }
   assert.fail('Run never completed.');
 }
+
+test('market batch resumes existing research and reports forecast coverage', async () => {
+  const frozen = structuredClone(demo);
+  frozen.companies = frozen.companies.slice(0, 2);
+  const [first, second] = frozen.companies.map(item => item.code);
+  frozen.documents = frozen.documents.filter(doc => doc.company === first || doc.company === null);
+  frozen.prices = frozen.prices.filter(row => row.company === first || row.company === 'INDEX');
+  const api = await apiFor({ dataDir: join(temporary, 'batch'), market: frozen, model: null });
+  const baseline = await runWith(api, first);
+  const origin = new URL((await api('/health')).url).origin;
+  const script = fileURLToPath(new URL('../scripts/research-market.mjs', import.meta.url));
+  const runBatch = () => promisify(execFile)(process.execPath, [script, origin], { timeout: 10000 });
+  const { stdout } = await runBatch();
+  assert.match(stdout, /2 companies, 1 already analyzed/);
+  assert.match(stdout, /Forecast coverage 1\/2 \(1 with insufficient evidence\)/);
+  assert.ok(stdout.includes(origin + '/api/exports/portfolio.json'));
+  const forecasts = await (await api('/exports/forecasts.json')).json();
+  assert.deepEqual(forecasts[0], baseline);
+  assert.equal(forecasts[1].company, second);
+  assert.equal(forecasts[1].status, 'insufficient');
+  assert.match((await runBatch()).stdout, /2 companies, 2 already analyzed/);
+  assert.deepEqual(await (await api('/exports/forecasts.json')).json(), forecasts);
+});
 
 test('shock: real update changes the demo forecast; fraud and poisoned content cannot steer it', async () => {
   const dataDir = join(temporary, 'shock');
