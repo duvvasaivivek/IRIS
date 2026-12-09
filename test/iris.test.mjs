@@ -185,13 +185,16 @@ test('portfolio: sealed valuation uses cutoff marks and discloses missing sessio
 });
 
 async function apiFor(options) {
-  const server = await createDesk(options);
+  const testToken = options.model && options.accessToken === undefined ? 'test-desk' : undefined;
+  const server = await createDesk({ accessToken: testToken, ...options });
   listeners.push(server);
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
+  const authorization = testToken ? { authorization: 'Basic ' + Buffer.from('iris:' + testToken).toString('base64') } : {};
   return (path, data, headers) => fetch('http://127.0.0.1:' + server.address().port + '/api' + path,
-    data === undefined ? undefined : {
-      method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(data),
+    data === undefined ? { headers: { ...authorization, ...headers } } : {
+      method: 'POST', headers: { 'content-type': 'application/json', ...authorization, ...headers },
+      body: JSON.stringify(data),
     });
 }
 
@@ -228,6 +231,36 @@ test('market batch resumes existing research and reports forecast coverage', asy
   assert.equal(forecasts[1].status, 'insufficient');
   assert.match((await runBatch()).stdout, /2 companies, 2 already analyzed/);
   assert.deepEqual(await (await api('/exports/forecasts.json')).json(), forecasts);
+});
+
+test('market state limits browser evidence and exports full snapshots separately', async () => {
+  const api = await apiFor({ dataDir: join(temporary, 'scoped-state'), model: null });
+  const all = await (await api('/state')).text();
+  const selected = await (await api('/state?company=E12')).text();
+  const { company, prices, runs, history } = JSON.parse(selected);
+  assert.equal(company, 'E12');
+  assert.ok(prices.length > 0 && prices.every(row => ['E12', 'INDEX'].includes(row.company)));
+  assert.deepEqual(runs, JSON.parse(all).runs.filter(run => run.company === company));
+  assert.ok(history.length > 0 && history.every(run => run.company === company));
+  assert.ok(selected.length < all.length / 2);
+  const summary = await (await api('/state?summary')).json();
+  assert.equal(summary.runs.length, JSON.parse(all).runs.length);
+  assert.ok(summary.runs.every(run => run.passages === undefined));
+});
+
+test('hosted desk requires sign-in for research and data exports', async () => {
+  const model = { name: 'private-model', async ask() { throw new Error('Should not be called.'); } };
+  await assert.rejects(createDesk({ model, accessToken: '' }), /DESK_ACCESS_TOKEN/);
+  const api = await apiFor({ dataDir: join(temporary, 'protected-desk'), model, accessToken: 'private-desk' });
+  assert.deepEqual(await (await api('/health')).json(), { ok: true });
+  const denied = await api('/runs', { company: 'A17' });
+  assert.equal(denied.status, 401);
+  assert.match(denied.headers.get('www-authenticate'), /^Basic realm="IRIS"/);
+  const wrongPassword = { authorization: 'Basic ' + Buffer.from('iris:incorrect').toString('base64') };
+  assert.equal((await api('/exports/forecasts.json', undefined, wrongPassword)).status, 401);
+  const credentials = { authorization: 'Basic ' + Buffer.from('iris:private-desk').toString('base64') };
+  assert.equal((await api('/state?company=', undefined, credentials)).status, 200);
+  assert.deepEqual(await (await api('/exports/forecasts.json', undefined, credentials)).json(), []);
 });
 
 test('shock: real update changes the demo forecast; fraud and poisoned content cannot steer it', async () => {

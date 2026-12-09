@@ -16,7 +16,7 @@ npm start
 
 Open **http://localhost:4173**. In a fresh synthetic desk, select **Company E12** and open a citation in **Research thesis**. In **Market Shock**, add **Verified rate hike** and select **Rerun analysis**. E12's forecast moves from 62% to 49%, its target drops from 10% to zero, and portfolio cash rises from 50% to 60%. Then add the fraud allegation and suspicious document and inspect **Feed decisions**. Rerunning with those items leaves the forecast unchanged. The market price chart includes a keyboard-operable date control.
 
-To use a hosted model, copy `.env.example` to `.env`, set `MODEL_MODE=hosted`, `MODEL_NAME`, and `MODEL_API_KEY`, and run `node --env-file=.env server/index.mjs`. The optional `MODEL_BASE_URL` points to an OpenAI-compatible endpoint that accepts JSON response format. Replay requires no credentials. Hosted mode runs three parallel positions, verifies the citations, runs three parallel rebuttals, verifies again, then judges and verifies the result. With evidence in every stage, that uses ten model requests per company. Hosted mode requires real provider QA before submission, including checking the provider's actual token cost and latency.
+To use a hosted model, copy `.env.example` to `.env`, set `MODEL_MODE=hosted`, `MODEL_NAME`, `MODEL_API_KEY`, and a strong `DESK_ACCESS_TOKEN`, then run `node --env-file=.env server/index.mjs`. Sign in to the browser as `iris` using the desk token as the password. The token protects research runs, source passages, and exports. The optional `MODEL_BASE_URL` points to an OpenAI-compatible endpoint that accepts JSON response format. Hosted mode runs three parallel positions, verifies the citations, runs three parallel rebuttals, verifies again, then judges and verifies the result. With evidence in every stage, that uses ten model requests per company. Measure actual token cost and latency with your provider.
 
 After a run, open **What the agents disagreed on** to compare the competing cited findings. Open **Forecast receipt** in **Run history** to find the run ID, cutoff, evidence version, and SHA-256 digest. Every completed rerun gets a new receipt. The digest covers the complete forecast snapshot and is checked during offline scoring. It detects changes to an exported snapshot relative to its receipt. Failed attempts have their own run status and stay out of forecast exports.
 
@@ -35,6 +35,8 @@ npm run research:market
 ```
 
 This command uses the same evidence, debate, receipt, and portfolio pipeline as the browser. It analyzes one company at a time and prints links for the forecast and portfolio exports. It reports abstentions and skips companies with a saved analysis, so you can rerun it after a provider interruption. Pass `-- http://127.0.0.1:4173` to specify the server URL. In hosted mode, budget up to ten model requests per company that still needs an analysis.
+
+For a protected desk, run `node --env-file=.env scripts/research-market.mjs` to load the desk token from your local environment file. For remote access, pass the desk's HTTPS URL as the first argument.
 
 | Field | Shape |
 | --- | --- |
@@ -76,7 +78,7 @@ docker volume create iris-data
 docker run --rm -p 127.0.0.1:4173:4173 -v iris-data:/data iris
 ```
 
-For public deployment, run one container behind the hosting provider's HTTPS endpoint and mount persistent storage at `/data`. Run the public demo in replay mode with the built-in synthetic dataset. For an authorized hosted-model instance, set the model and organizer credentials through the hosting provider's secret settings. Keep official and sealed data out of the image. After deployment, check `/api/health` and rehearse the [Market Shock walkthrough](#run-locally) with a fresh data volume.
+For public deployment, run one container behind the hosting provider's HTTPS endpoint and mount persistent storage at `/data`. Run the public demo in replay mode with the built-in synthetic dataset. For a hosted-model instance, set the model, desk, and organizer credentials through the hosting provider's secret settings. Use HTTPS to protect the browser sign-in and organizer token. Keep official and sealed data out of the image. After deployment, check `/api/health` and rehearse the [Market Shock walkthrough](#run-locally) with a fresh data volume.
 
 Each participant submits their own non-forked repository and LinkedIn profile on Hack2Skill. For the Devfolio final, include the deployed HTTPS URL, GitHub repository, screenshots, and working demo video. Confirm the repository includes this README and both synthetic sample exports.
 

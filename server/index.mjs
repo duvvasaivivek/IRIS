@@ -17,10 +17,13 @@ const approved = (provided, expected) => Boolean(expected && typeof provided ===
   timingSafeEqual(createHash('sha256').update(provided).digest(), createHash('sha256').update(expected).digest()));
 const fits = (value, limit) => typeof value === 'string' && value.trim().length > 0 && value.length <= limit;
 const entryOrder = (a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id);
+const runSummary = ({ id, company, probability, createdAt, cohort, status }) =>
+  ({ id, company, probability, createdAt, cohort, status });
 
 function output(res, status, value, headers = {}) {
   res.writeHead(status, { 'content-type': 'application/json; charset=utf-8',
-    'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...headers });
+    'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer',
+    'x-frame-options': 'DENY', ...headers });
   res.end(typeof value === 'string' || Buffer.isBuffer(value) ? value : JSON.stringify(value));
 }
 
@@ -61,7 +64,10 @@ async function loadEntries(dir) {
 }
 
 export async function createDesk({ dataDir = process.env.DATA_DIR || './runtime', market: suppliedMarket,
-  model = hostedModel(), organizerToken = process.env.ORGANIZER_TOKEN, seedDemo = true } = {}) {
+  model = hostedModel(), organizerToken = process.env.ORGANIZER_TOKEN,
+  accessToken = process.env.DESK_ACCESS_TOKEN, seedDemo = true } = {}) {
+  if (model && !accessToken) throw new Error('Hosted mode requires DESK_ACCESS_TOKEN.');
+  const accessCredential = accessToken && Buffer.from('iris:' + accessToken).toString('base64');
   const imported = suppliedMarket ? normalizeMarket(suppliedMarket) :
     await optionalJson(join(dataDir, 'market.json'), null);
   const market = imported ?? normalizeMarket(demo);
@@ -120,18 +126,33 @@ export async function createDesk({ dataDir = process.env.DATA_DIR || './runtime'
   return createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://iris.local');
-      const { pathname } = url;
+      const { pathname, searchParams } = url;
       const { method } = req;
+      if (method === 'GET' && pathname === '/api/health') {
+        return output(res, 200, { ok: true, ...(accessCredential ? {} : { model: model?.name ?? 'replay' }) });
+      }
+      if (accessCredential && !approved(/^Basic ([A-Za-z0-9+/=]+)$/i.exec(req.headers.authorization ?? '')?.[1], accessCredential)) {
+        return output(res, 401, { error: 'Research desk sign-in required.' },
+          { 'www-authenticate': 'Basic realm="IRIS", charset="UTF-8"' });
+      }
       if (method === 'GET') {
-        if (pathname === '/api/health') return output(res, 200, { ok: true, model: model?.name ?? 'replay' });
         if (pathname === '/api/state') {
           const latest = new Map();
           for (const run of runs) latest.set(run.company, run);
+          if (searchParams.has('summary')) return output(res, 200, {
+            manifest: market.manifest, companies: market.companies, runs: [...latest.values()].map(runSummary),
+          });
+          const company = searchParams.has('company') ? searchParams.get('company') || market.companies[0].code : null;
+          if (company && !companyKnown(company)) return output(res, 404, { error: 'Select a known company.' });
+          const selected = company && latest.get(company);
+          const history = company ? runs.filter(run => run.company === company) : runs;
           return output(res, 200, {
-            manifest: market.manifest, companies: market.companies, prices: market.prices,
+            ...(company ? { company } : {}), manifest: market.manifest, companies: market.companies,
+            prices: company ? market.prices.filter(row => row.company === company ||
+              row.company === market.manifest.event.benchmark) : market.prices,
             sourceCount: market.documents.length, feed: [...feed].reverse(),
-            runs: [...latest.values()], history: runs.slice(-40).reverse().map(({ id, company, probability,
-              createdAt, cohort, status }) => ({ id, company, probability, createdAt, cohort, status })),
+            runs: company ? (selected ? [selected] : []) : [...latest.values()],
+            history: history.slice(-40).reverse().map(runSummary),
             portfolio, model: model?.name ?? 'Deterministic replay',
             mode: model ? 'hosted' : 'replay', scenarios: market.manifest.synthetic && !imported ?
               Object.entries(demoScenarios).map(([id, item]) => ({ id, title: item.title })) : [],

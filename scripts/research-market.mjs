@@ -1,11 +1,17 @@
 import { setTimeout as delay } from 'node:timers/promises';
 
-async function runMarket(origin) {
+async function runMarket(url) {
+  const origin = new URL(url);
+  const token = process.env.DESK_ACCESS_TOKEN;
+  if (token && origin.protocol !== 'https:' && !['localhost', '127.0.0.1', '[::1]'].includes(origin.hostname)) {
+    throw new Error('Use an HTTPS URL when signing into a remote desk.');
+  }
+  const headers = token ? { authorization: 'Basic ' + Buffer.from('iris:' + token).toString('base64') } : {};
   async function request(path, data) {
-    const options = { signal: AbortSignal.timeout(15000) };
+    const options = { signal: AbortSignal.timeout(15000), headers: { ...headers }, redirect: 'error' };
     if (data !== undefined) {
       options.method = 'POST';
-      options.headers = { 'content-type': 'application/json' };
+      options.headers['content-type'] = 'application/json';
       options.body = JSON.stringify(data);
     }
     const response = await fetch(new URL('/api' + path, origin), options);
@@ -14,7 +20,7 @@ async function runMarket(origin) {
     return result;
   }
 
-  const { manifest, companies, runs } = await request('/state');
+  const { manifest, companies, runs } = await request('/state?summary');
   const analyzed = new Set(runs.map(run => run.company));
   let complete = runs.filter(run => run.status === 'complete').length;
   let insufficient = runs.filter(run => run.status === 'insufficient').length;

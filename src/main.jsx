@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 
@@ -235,8 +235,9 @@ function Portfolio({ portfolio }) {
     </div>
     <Panel title="Target holdings" icon="portfolio" extra={<a className="text-button" href="/api/exports/portfolio.json">Export JSON <Icon name="download" size={15} /></a>}>
       {portfolio.blocked && <div className="notice">The observed drawdown reached the limit. IRIS blocks new buys and keeps existing paper holdings within the position and sector caps.</div>}
-      {portfolio.holdings.length ? <div className="table-wrap"><table><thead><tr>
-        <th>Company</th><th>Sector</th><th>Probability</th><th>Target weight</th></tr></thead><tbody>
+      {portfolio.holdings.length ? <div className="table-wrap" role="region" aria-label="Target holdings table" tabIndex={0}>
+        <table><thead><tr>
+        <th scope="col">Company</th><th scope="col">Sector</th><th scope="col">Probability</th><th scope="col">Target weight</th></tr></thead><tbody>
           {portfolio.holdings.map(item => <tr key={item.company}><td>{item.company}</td><td>{item.sector}</td>
             <td>{percentage(item.probability)}</td><td>{percentage(item.weight)}</td></tr>)}
         </tbody></table></div> : <div className="empty">There are no eligible paper allocations in this snapshot.</div>}
@@ -363,14 +364,29 @@ function App() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [refreshing, setRefreshing] = useState(true);
+  const heading = useRef(null);
   const run = selectedRun?.company === company ? selectedRun : state?.runs.find(item => item.company === company);
   const entity = state?.companies.find(item => item.code === company);
-  async function refresh() {
-    const data = await api('/state');
+  async function refresh(code = company) {
+    const data = await api('/state?company=' + encodeURIComponent(code));
     setState(data);
-    setCompany(previous => previous || data.companies[0].code);
+    setCompany(data.company);
   }
   useEffect(() => { refresh().catch(err => setError(err.message)).finally(() => setRefreshing(false)); }, []);
+
+  function navigate(page) {
+    setTab(page);
+    requestAnimationFrame(() => heading.current?.focus());
+  }
+
+  async function pickCompany(code) {
+    setRefreshing(true); setError(''); setMessage('');
+    try {
+      await refresh(code);
+      setSelectedRun(null);
+    } catch (error) { setError(error.message); }
+    finally { setRefreshing(false); }
+  }
 
   async function runDesk() {
     setBusy(true); setError(''); setMessage('Research is running.');
@@ -406,7 +422,8 @@ function App() {
   const onSource = id => setSource(run?.passages.find(passage => passage.id === id));
   const title = { research: 'Research desk', evidence: 'Evidence', portfolio: 'Paper portfolio', shock: 'Market Shock' }[tab];
   return <div className="app">
-    <Sidebar {...{ tab, setTab, state, open, setOpen }} />
+    <a className="skip-link" href="#main-content">Skip to main content</a>
+    <Sidebar {...{ tab, state, open, setOpen }} setTab={navigate} />
     <div className="workspace">
       <header className="topbar">
         <div><button className="icon-button mobile-menu" onClick={() => setOpen(!open)} aria-label="Toggle navigation"
@@ -415,9 +432,9 @@ function App() {
         {state && <div className="top-status"><span className="dataset-tag"><i />{state.manifest.synthetic ? 'Synthetic market' : 'Anonymized market'}</span>
           <span className="model-tag">{state.mode === 'replay' ? 'Replay mode' : state.model}</span></div>}
       </header>
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <div className="intro">
-          <div><h1>{title}<span>.</span></h1>
+          <div><h1 ref={heading} tabIndex={-1}>{title}<span>.</span></h1>
             <p>{{ research: 'Company research, probabilistic forecasts and cited evidence.',
               evidence: 'Trace findings back to the passages that support them.',
               portfolio: 'Simulated allocations, exposure limits and downside scenarios.',
@@ -430,17 +447,17 @@ function App() {
           {tab !== 'portfolio' && <div className="company-bar">
             <div className="company-mark" aria-hidden="true">{entity.code[0]}</div>
             <label className="company-picker"><span className="label mono">COMPANY</span>
-              <select value={company} disabled={busy} onChange={event => { setCompany(event.target.value); setSelectedRun(null); }}>
+              <select value={company} disabled={busy || refreshing} onChange={event => pickCompany(event.target.value)}>
                 {state.companies.map(item => <option value={item.code} key={item.code}>{item.name}</option>)}
               </select><Icon name="chevron" size={15} /></label>
             <span className="sector-tag">{entity.sector}</span>
-            <button onClick={runDesk} className="primary" disabled={busy}><Icon name="play" size={16} />{busy ? 'Working…' : 'Run analysis'}</button>
+            <button onClick={runDesk} className="primary" disabled={busy || refreshing}><Icon name="play" size={16} />{busy ? 'Working…' : 'Run analysis'}</button>
           </div>}
           {message && <div role="status" className="notice">{message}</div>}
-          {tab === 'research' && <Research {...{ state, company: entity, run, onSource, setTab, viewRun }} />}
+          {tab === 'research' && <Research {...{ state, company: entity, run, onSource, viewRun }} setTab={navigate} />}
           {tab === 'evidence' && <Evidence {...{ run, onSource }} />}
           {tab === 'portfolio' && <Portfolio portfolio={state.portfolio} />}
-          {tab === 'shock' && <Shock {...{ state, company: entity, run, addItem, runDesk, busy, onSource }} />}
+          {tab === 'shock' && <Shock {...{ state, company: entity, run, addItem, runDesk, onSource }} busy={busy || refreshing} />}
         </>}
         <footer className="footer"><span>IRIS</span> Educational research and paper trading only. Forecasts are uncertain, and losses are possible.</footer>
       </main>
