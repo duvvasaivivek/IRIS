@@ -1,0 +1,28 @@
+node_modules/
+.npm-cache/
+dist/
+.env*
+!.env.example
+runtime/
+sealed/
+*.log
+
+# Local submission media and exports. Keep the synthetic sample outputs.
+/outputs/*
+!/outputs/forecasts.csv
+!/outputs/forecasts.json
+!/outputs/portfolio.json
+/PromptWaves Participant Handbook.pdf
+
+# Local market inputs and credentials.
+/market.json
+/data/
+/datasets/
+/.aws/
+/.npmrc
+*.pem
+*.key
+
+# Operating system metadata.
+.DS_Store
+Thumbs.db

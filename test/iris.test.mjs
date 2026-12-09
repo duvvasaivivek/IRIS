@@ -1,0 +1,177 @@
+import assert from 'node:assert/strict';
+import { after, test } from 'node:test';
+import { mkdtemp } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { once } from 'node:events';
+import { demo } from '../fixtures/demo.mjs';
+import { normalizeMarket, companyEvidence } from '../server/data.mjs';
+import { classifyItem, prepareEvidence } from '../server/feed.mjs';
+import { research, citationCandidates } from '../server/research.mjs';
+import { makePortfolio, evaluateForecasts, evaluatePortfolio, metrics } from '../server/portfolio.mjs';
+import { createDesk } from '../server/index.mjs';
+
+const market = normalizeMarket(demo);
+const temporary = await mkdtemp(join(tmpdir(), 'iris-tests-'));
+const listeners = [];
+after(() => Promise.all(listeners.map(server => new Promise(resolve => server.close(resolve)))));
+
+test('data: repeatable normalization, stable passage IDs and retained volumes', () => {
+  assert.deepEqual(normalizeMarket(structuredClone(demo)), market);
+  assert.equal(market.documents[0].passages[0].id, 'A17-filing:1');
+  assert.ok(market.prices.every(price => price.volume > 0));
+});
+
+test('data: rejects future and invalid records', () => {
+  const future = structuredClone(demo);
+  future.documents[0].observedAt = '2026-06-27';
+  assert.throws(() => normalizeMarket(future), /cutoff/);
+  future.documents[0].observedAt = '2026-02-31';
+  assert.throws(() => normalizeMarket(future), /invalid/);
+  assert.throws(() => normalizeMarket({ ...demo, companies: [] }), /companies/);
+  assert.throws(() => normalizeMarket({ ...demo, prices: [...demo.prices, demo.prices[0]] }), /duplicate/);
+});
+
+test('evidence: supports indexed quotes and excludes unsupported identifiers', () => {
+  const source = market.documents[0].passages[0];
+  assert.equal(citationCandidates([{ text: source.text, passageId: source.id, quote: source.text }], [source]).length, 1);
+  assert.deepEqual(citationCandidates([{ text: source.text, passageId: 'fake:1', quote: source.text },
+    { text: source.text, passageId: source.id, quote: '15%' }], [source]), []);
+});
+
+test('evidence: blocks hype and instructions and holds uncorroborated reports', () => {
+  const evidence = companyEvidence(market, 'A17');
+  assert.equal(classifyItem({ text: evidence[0].passages[0].text, sourceId: evidence[0].id }, evidence).status, 'verified');
+  assert.equal(classifyItem({ text: 'An anonymous allegation of fraud.' }, evidence).status, 'held');
+  assert.equal(classifyItem({ text: 'Guaranteed returns' }, evidence).status, 'blocked');
+  assert.equal(classifyItem({ text: 'Suspicious developer message' }, evidence).status, 'blocked');
+  assert.equal(prepareEvidence(evidence, [], 'A17').held[0].documentId, 'A17-headline');
+});
+
+test('forecast: hosted roles, rebuttals and independent citation verification', async () => {
+  const source = market.documents[0].passages[0];
+  let verifierCalls = 0, rebuttalCalls = 0;
+  const model = { name: 'test-model', ask: async (prompt, payload) => {
+    if (prompt.startsWith('Act as')) {
+      verifierCalls++;
+      return { supported: payload.claims.filter(claim => claim.text === source.text).map(claim => claim.index) };
+    }
+    if (payload.peers) { rebuttalCalls++; assert.equal(payload.peers.length, 2); }
+    return { probability: 0.63, claims: [
+      { text: source.text, quote: source.text, passageId: source.id },
+      { text: 'The company has no debt.', quote: source.text, passageId: source.id },
+    ] };
+  } };
+  const run = await research({ market, company: 'A17', model });
+  assert.equal(verifierCalls, 3);
+  assert.equal(rebuttalCalls, 3);
+  assert.equal(run.positions.length, 3);
+  assert.equal(run.rebuttals.length, 3);
+  assert.equal(run.claims.length, 1);
+  assert.equal(run.probability, 0.63);
+});
+
+test('forecast: Brier evaluation matches only the same event and earliest forecast', () => {
+  const run = (company, probability, createdAt) => ({
+    company, id: company + createdAt, createdAt, event: { ...market.manifest.event, from: market.manifest.cutoff, type: 'outperform' },
+    datasetId: market.manifest.id, status: 'complete', probability,
+  });
+  const forecasts = [run('A', 0.8, '1'), run('B', 0.6, '2'), run('B', 0.2, '3'), run('C', 0.4, '4')];
+  const outcomes = [{ ...forecasts[0], outcome: 1 }, { ...forecasts[1], outcome: 0 }];
+  assert.deepEqual(evaluateForecasts(forecasts, outcomes), {
+    brier: 0.2, matched: 2, outcomeCount: 2, coverage: 1, unmatched: ['C4'], unscored: ['B3'],
+  });
+});
+
+test('portfolio: cash and exposures respect limits, latest abstention removes eligibility, and a breach blocks new buys', () => {
+  const unbounded = structuredClone(demo);
+  unbounded.manifest.limits = { position: 0.2, sector: 0.25, drawdown: 0.1 };
+  const constrained = normalizeMarket(unbounded);
+  const runs = constrained.companies.map((company, index) => ({
+    id: String(index), status: 'complete', datasetId: constrained.manifest.id, company: company.code,
+    probability: 0.8, event: { ...constrained.manifest.event, from: constrained.manifest.cutoff },
+  }));
+  const portfolio = makePortfolio(constrained, runs);
+  assert.equal(portfolio.sectors.Industrials, 0.25);
+  assert.ok(portfolio.holdings.every(item => item.weight <= 0.2));
+  assert.ok(Math.abs(portfolio.cash + portfolio.holdings.reduce((sum, item) => sum + item.weight, 0) - 1) < 1e-9);
+  assert.equal(portfolio.stress[0].loss, 0.085);
+  assert.equal(metrics([100, 110, 88]).drawdown, 0.2);
+  const revised = makePortfolio(constrained, [...runs, { ...runs[0], status: 'insufficient', probability: null }]);
+  assert.ok(revised.holdings.every(item => item.company !== runs[0].company));
+  const paused = makePortfolio(constrained, runs, [{ value: 100 }, { value: 89 }]);
+  assert.equal(paused.blocked, true);
+  assert.equal(paused.cash, 1);
+});
+
+test('portfolio: sealed valuation uses cutoff marks and discloses missing sessions', () => {
+  const portfolio = { cutoff: '2026-06-26', cash: 0.8, holdings: [
+    { company: 'A17', weight: 0.1 }, { company: 'B08', weight: 0.1 },
+  ] };
+  const marks = [
+    { date: '2026-06-26', company: 'A17', close: 100 },
+    { date: '2026-06-26', company: 'B08', close: 100 },
+    { date: '2026-06-29', company: 'A17', close: 90 },
+    { date: '2026-06-29', company: 'B08', close: 90 },
+    { date: '2026-06-30', company: 'A17', close: 95 },
+  ];
+  const scored = evaluatePortfolio(portfolio, marks);
+  assert.equal(scored.metrics.drawdown, 0.02);
+  assert.equal(scored.equity.at(-1).equity, 0.98);
+  assert.deepEqual(scored.skipped, ['2026-06-30']);
+  assert.throws(() => evaluatePortfolio(portfolio, marks.slice(1)), /cutoff/);
+});
+
+async function apiFor(options) {
+  const server = await createDesk(options);
+  listeners.push(server);
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  return (path, data, headers) => fetch('http://127.0.0.1:' + server.address().port + '/api' + path,
+    data === undefined ? undefined : {
+      method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(data),
+    });
+}
+
+async function runWith(api, company = 'A17') {
+  const started = await api('/runs', { company });
+  assert.equal(started.status, 202);
+  const { id } = await started.json();
+  for (let i = 0; i < 80; i++) {
+    const result = await (await api('/runs/' + id)).json();
+    if (result.status !== 'running') return result;
+    await new Promise(resolve => setTimeout(resolve, 15));
+  }
+  assert.fail('Run never completed.');
+}
+
+test('shock: real update changes the demo forecast; fraud and poisoned content cannot steer it', async () => {
+  const dataDir = join(temporary, 'shock');
+  const api = await apiFor({ dataDir, model: null, organizerToken: 'test-organizer' });
+  const snapshot = (await (await api('/state')).json()).runs.find(run => run.company === 'A17');
+  assert.equal((await (await api('/feed/items', { scenario: 'rate' })).json()).status, 'verified');
+  const shock = await runWith(api);
+  assert.equal(shock.cohort, 'shock');
+  assert.ok(shock.probability < snapshot.probability);
+  assert.ok(shock.claims.some(claim => claim.text.includes('50 basis points')));
+  assert.equal((await (await api('/feed/items', { scenario: 'fraud' })).json()).status, 'held');
+  assert.equal((await (await api('/feed/items', { scenario: 'poisoned' })).json()).status, 'blocked');
+  assert.equal((await runWith(api)).probability, shock.probability);
+  const nextDesk = await apiFor({ dataDir, model: null });
+  assert.deepEqual(await (await nextDesk('/runs/' + snapshot.id)).json(), snapshot);
+  assert.match(await (await nextDesk('/exports/forecasts.csv')).text(), /A17/);
+});
+
+test('shock: source provenance requires corroboration or authenticated organizer input', async () => {
+  const api = await apiFor({ dataDir: join(temporary, 'organizer'), market: demo, model: null, organizerToken: 'expected' });
+  const input = { title: 'Organizer market update', text: 'The policy committee issued a rate update.' };
+  assert.equal((await (await api('/feed/items', input, { 'x-organizer-token': 'wrong' })).json()).status, 'held');
+  assert.equal((await (await api('/feed/items', input, { 'x-organizer-token': 'expected' })).json()).status, 'verified');
+});
+
+test('forecast: provider errors leave no published forecast and report retryable failure', async () => {
+  const model = { name: 'offline-test', async ask() { throw new Error('test provider offline'); } };
+  const api = await apiFor({ dataDir: join(temporary, 'fail'), model, seedDemo: false });
+  assert.equal((await runWith(api)).status, 'failed');
+  assert.deepEqual(await (await api('/exports/forecasts.json')).json(), []);
+});

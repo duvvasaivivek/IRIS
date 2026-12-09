@@ -1,0 +1,6 @@
+id,datasetId,company,benchmark,from,horizonDays,probability,direction,status,cohort
+"demo-A17","iris-synthetic-v1","A17","INDEX","2026-06-26","28","0.68","Outperform","complete","baseline"
+"demo-B08","iris-synthetic-v1","B08","INDEX","2026-06-26","28","0.68","Outperform","complete","baseline"
+"demo-C24","iris-synthetic-v1","C24","INDEX","2026-06-26","28","0.73","Outperform","complete","baseline"
+"demo-D31","iris-synthetic-v1","D31","INDEX","2026-06-26","28","0.63","Outperform","complete","baseline"
+"demo-E12","iris-synthetic-v1","E12","INDEX","2026-06-26","28","0.62","Outperform","complete","baseline"

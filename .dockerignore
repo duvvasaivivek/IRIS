@@ -1,0 +1,9 @@
+node_modules
+.npm-cache
+dist
+runtime
+sealed
+.git
+.env*
+outputs
+*.pdf

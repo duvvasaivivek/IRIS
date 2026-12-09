@@ -1,0 +1,161 @@
+{
+  "datasetId": "iris-synthetic-v1",
+  "synthetic": true,
+  "cutoff": "2026-06-26",
+  "limits": {
+    "position": 0.1,
+    "sector": 0.25,
+    "drawdown": 0.1
+  },
+  "cash": 0.5,
+  "holdings": [
+    {
+      "company": "C24",
+      "sector": "Technology",
+      "probability": 0.73,
+      "runId": "demo-C24",
+      "weight": 0.1
+    },
+    {
+      "company": "A17",
+      "sector": "Industrials",
+      "probability": 0.68,
+      "runId": "demo-A17",
+      "weight": 0.1
+    },
+    {
+      "company": "B08",
+      "sector": "Financials",
+      "probability": 0.68,
+      "runId": "demo-B08",
+      "weight": 0.1
+    },
+    {
+      "company": "D31",
+      "sector": "Consumer",
+      "probability": 0.63,
+      "runId": "demo-D31",
+      "weight": 0.1
+    },
+    {
+      "company": "E12",
+      "sector": "Industrials",
+      "probability": 0.62,
+      "runId": "demo-E12",
+      "weight": 0.1
+    }
+  ],
+  "blocked": false,
+  "sectors": {
+    "Technology": 0.1,
+    "Industrials": 0.2,
+    "Financials": 0.1,
+    "Consumer": 0.1
+  },
+  "observed": null,
+  "stress": [
+    {
+      "name": "Broad selloff",
+      "assumption": "All equities fall 10%",
+      "loss": 0.05,
+      "breachesLimit": false
+    },
+    {
+      "name": "Sector selloff",
+      "assumption": "Industrials falls 20%",
+      "loss": 0.04,
+      "breachesLimit": false
+    },
+    {
+      "name": "Rate shock",
+      "assumption": "Rate-sensitive equities fall 12%, other equities fall 3%",
+      "loss": 0.033,
+      "breachesLimit": false
+    }
+  ],
+  "replay": {
+    "equity": [
+      {
+        "date": "2026-06-02",
+        "value": 1
+      },
+      {
+        "date": "2026-06-03",
+        "value": 1.001538172
+      },
+      {
+        "date": "2026-06-04",
+        "value": 1.0039033
+      },
+      {
+        "date": "2026-06-05",
+        "value": 1.009518835
+      },
+      {
+        "date": "2026-06-08",
+        "value": 1.015557523
+      },
+      {
+        "date": "2026-06-09",
+        "value": 1.018490346
+      },
+      {
+        "date": "2026-06-10",
+        "value": 1.01982047
+      },
+      {
+        "date": "2026-06-11",
+        "value": 1.023669812
+      },
+      {
+        "date": "2026-06-12",
+        "value": 1.030033733
+      },
+      {
+        "date": "2026-06-15",
+        "value": 1.03487253
+      },
+      {
+        "date": "2026-06-16",
+        "value": 1.036610612
+      },
+      {
+        "date": "2026-06-17",
+        "value": 1.038688003
+      },
+      {
+        "date": "2026-06-18",
+        "value": 1.044004546
+      },
+      {
+        "date": "2026-06-19",
+        "value": 1.050205086
+      },
+      {
+        "date": "2026-06-22",
+        "value": 1.053507585
+      },
+      {
+        "date": "2026-06-23",
+        "value": 1.054812042
+      },
+      {
+        "date": "2026-06-24",
+        "value": 1.058269323
+      },
+      {
+        "date": "2026-06-25",
+        "value": 1.064542152
+      },
+      {
+        "date": "2026-06-26",
+        "value": 1.069706204
+      }
+    ],
+    "drawdown": 0,
+    "currentDrawdown": 0,
+    "sharpe": 32.890224772,
+    "totalReturn": 0.069706204,
+    "kind": "historical replay"
+  }
+}

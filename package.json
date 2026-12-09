@@ -1,0 +1,19 @@
+{
+  "name": "iris-research-desk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "vite --configLoader native",
+    "build": "vite build --configLoader native",
+    "start": "node server/index.mjs",
+    "test": "node --test",
+    "data:import": "node server/cli.mjs import",
+    "evaluate": "node server/cli.mjs evaluate",
+    "evaluate:portfolio": "node server/cli.mjs evaluate-portfolio",
+    "demo:export": "node server/cli.mjs demo"
+  },
+  "dependencies": { "react": "19.2.7", "react-dom": "19.2.7" },
+  "devDependencies": { "vite": "6.4.3" }
+}

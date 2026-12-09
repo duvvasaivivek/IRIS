@@ -1,0 +1,1756 @@
+[
+  {
+    "id": "demo-A17",
+    "createdAt": "2026-06-26T00:00:00.000Z",
+    "datasetId": "iris-synthetic-v1",
+    "synthetic": true,
+    "company": "A17",
+    "event": {
+      "benchmark": "INDEX",
+      "horizonDays": 28,
+      "type": "outperform",
+      "from": "2026-06-26"
+    },
+    "evidenceVersion": "85743148b5863090025a8bdeca671811842f7b65aede36c0ffe7b2c650ef51eb",
+    "model": "deterministic replay",
+    "analysisMode": "replay",
+    "status": "complete",
+    "positions": [
+      {
+        "role": "Bull",
+        "claims": [
+          {
+            "text": "Order book growth reached 14% year over year following new industrial orders.",
+            "quote": "Order book growth reached 14% year over year following new industrial orders.",
+            "passageId": "A17-filing:1"
+          }
+        ]
+      },
+      {
+        "role": "Bear",
+        "claims": [
+          {
+            "text": "Management disclosed customer concentration in two large infrastructure buyers.",
+            "quote": "Management disclosed customer concentration in two large infrastructure buyers.",
+            "passageId": "A17-call:1"
+          }
+        ]
+      },
+      {
+        "role": "Risk",
+        "claims": [
+          {
+            "text": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+            "quote": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+            "passageId": "baseline-policy:1"
+          }
+        ]
+      }
+    ],
+    "rebuttals": [
+      {
+        "role": "Bull",
+        "claims": [
+          {
+            "text": "Management disclosed customer concentration in two large infrastructure buyers.",
+            "quote": "Management disclosed customer concentration in two large infrastructure buyers.",
+            "passageId": "A17-call:1"
+          }
+        ]
+      },
+      {
+        "role": "Bear",
+        "claims": [
+          {
+            "text": "Order book growth reached 14% year over year following new industrial orders.",
+            "quote": "Order book growth reached 14% year over year following new industrial orders.",
+            "passageId": "A17-filing:1"
+          }
+        ]
+      },
+      {
+        "role": "Risk",
+        "claims": [
+          {
+            "text": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+            "quote": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+            "passageId": "baseline-policy:1"
+          }
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "text": "Order book growth reached 14% year over year following new industrial orders.",
+        "quote": "Order book growth reached 14% year over year following new industrial orders.",
+        "passageId": "A17-filing:1"
+      },
+      {
+        "text": "Management disclosed customer concentration in two large infrastructure buyers.",
+        "quote": "Management disclosed customer concentration in two large infrastructure buyers.",
+        "passageId": "A17-call:1"
+      },
+      {
+        "text": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+        "quote": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+        "passageId": "baseline-policy:1"
+      }
+    ],
+    "probability": 0.68,
+    "direction": "Outperform",
+    "thesis": "The research desk assigns a 68% chance that A17 will beat INDEX over 28 days.",
+    "passages": [
+      {
+        "id": "series:A17:company:2026-06-11",
+        "text": "2026-06-11 · Close 108.23 · Volume 54456",
+        "documentId": "series:A17:company",
+        "title": "A17 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 0
+      },
+      {
+        "id": "series:A17:benchmark:2026-06-11",
+        "text": "2026-06-11 · Close 102.97 · Volume 59906",
+        "documentId": "series:A17:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 0
+      },
+      {
+        "id": "A17-call:1",
+        "text": "Management disclosed customer concentration in two large infrastructure buyers.",
+        "documentId": "A17-call",
+        "title": "Earnings call transcript",
+        "kind": "earnings",
+        "observedAt": "2026-06-19",
+        "position": 0
+      },
+      {
+        "id": "A17-filing:1",
+        "text": "Order book growth reached 14% year over year following new industrial orders.",
+        "documentId": "A17-filing",
+        "title": "Quarterly company filing",
+        "kind": "filing",
+        "observedAt": "2026-06-18",
+        "position": 0
+      },
+      {
+        "id": "baseline-policy:1",
+        "text": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+        "documentId": "baseline-policy",
+        "title": "Monetary policy bulletin",
+        "kind": "macro",
+        "observedAt": "2026-06-11",
+        "position": 0
+      },
+      {
+        "id": "series:A17:company:2026-06-12",
+        "text": "2026-06-12 · Close 108.19 · Volume 55763",
+        "documentId": "series:A17:company",
+        "title": "A17 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 1
+      },
+      {
+        "id": "series:A17:benchmark:2026-06-12",
+        "text": "2026-06-12 · Close 101.22 · Volume 61213",
+        "documentId": "series:A17:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 1
+      },
+      {
+        "id": "A17-filing:2",
+        "text": "Operating margins declined by 1.2 percentage points because of higher materials costs.",
+        "documentId": "A17-filing",
+        "title": "Quarterly company filing",
+        "kind": "filing",
+        "observedAt": "2026-06-18",
+        "position": 1
+      },
+      {
+        "id": "series:A17:company:2026-06-15",
+        "text": "2026-06-15 · Close 110.83 · Volume 57070",
+        "documentId": "series:A17:company",
+        "title": "A17 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 2
+      },
+      {
+        "id": "series:A17:benchmark:2026-06-15",
+        "text": "2026-06-15 · Close 100.35 · Volume 62520",
+        "documentId": "series:A17:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 2
+      },
+      {
+        "id": "A17-filing:3",
+        "text": "Floating-rate loans account for 58% of outstanding borrowings.",
+        "documentId": "A17-filing",
+        "title": "Quarterly company filing",
+        "kind": "filing",
+        "observedAt": "2026-06-18",
+        "position": 2
+      },
+      {
+        "id": "series:A17:company:2026-06-16",
+        "text": "2026-06-16 · Close 113.86 · Volume 58377",
+        "documentId": "series:A17:company",
+        "title": "A17 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 3
+      },
+      {
+        "id": "series:A17:benchmark:2026-06-16",
+        "text": "2026-06-16 · Close 102.12 · Volume 63827",
+        "documentId": "series:A17:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 3
+      },
+      {
+        "id": "series:A17:company:2026-06-17",
+        "text": "2026-06-17 · Close 114.36 · Volume 59684",
+        "documentId": "series:A17:company",
+        "title": "A17 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 4
+      },
+      {
+        "id": "series:A17:benchmark:2026-06-17",
+        "text": "2026-06-17 · Close 104.02 · Volume 65134",
+        "documentId": "series:A17:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 4
+      },
+      {
+        "id": "series:A17:company:2026-06-18",
+        "text": "2026-06-18 · Close 113.52 · Volume 60991",
+        "documentId": "series:A17:company",
+        "title": "A17 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 5
+      },
+      {
+        "id": "series:A17:benchmark:2026-06-18",
+        "text": "2026-06-18 · Close 103.33 · Volume 66441",
+        "documentId": "series:A17:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 5
+      },
+      {
+        "id": "series:A17:company:2026-06-19",
+        "text": "2026-06-19 · Close 114.69 · Volume 62298",
+        "documentId": "series:A17:company",
+        "title": "A17 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 6
+      },
+      {
+        "id": "series:A17:benchmark:2026-06-19",
+        "text": "2026-06-19 · Close 101.52 · Volume 67748",
+        "documentId": "series:A17:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 6
+      },
+      {
+        "id": "series:A17:company:2026-06-22",
+        "text": "2026-06-22 · Close 117.97 · Volume 63605",
+        "documentId": "series:A17:company",
+        "title": "A17 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 7
+      },
+      {
+        "id": "series:A17:benchmark:2026-06-22",
+        "text": "2026-06-22 · Close 101.88 · Volume 69055",
+        "documentId": "series:A17:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 7
+      },
+      {
+        "id": "series:A17:company:2026-06-23",
+        "text": "2026-06-23 · Close 120.04 · Volume 64912",
+        "documentId": "series:A17:company",
+        "title": "A17 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 8
+      },
+      {
+        "id": "series:A17:benchmark:2026-06-23",
+        "text": "2026-06-23 · Close 104.19 · Volume 70362",
+        "documentId": "series:A17:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 8
+      },
+      {
+        "id": "series:A17:company:2026-06-24",
+        "text": "2026-06-24 · Close 119.53 · Volume 66219",
+        "documentId": "series:A17:company",
+        "title": "A17 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 9
+      },
+      {
+        "id": "series:A17:benchmark:2026-06-24",
+        "text": "2026-06-24 · Close 105.05 · Volume 71669",
+        "documentId": "series:A17:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 9
+      },
+      {
+        "id": "series:A17:company:2026-06-25",
+        "text": "2026-06-25 · Close 119.27 · Volume 67526",
+        "documentId": "series:A17:company",
+        "title": "A17 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 10
+      },
+      {
+        "id": "series:A17:benchmark:2026-06-25",
+        "text": "2026-06-25 · Close 103.44 · Volume 72976",
+        "documentId": "series:A17:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 10
+      },
+      {
+        "id": "series:A17:company:2026-06-26",
+        "text": "2026-06-26 · Close 121.66 · Volume 68833",
+        "documentId": "series:A17:company",
+        "title": "A17 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 11
+      },
+      {
+        "id": "series:A17:benchmark:2026-06-26",
+        "text": "2026-06-26 · Close 102.31 · Volume 74283",
+        "documentId": "series:A17:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 11
+      }
+    ],
+    "held": [
+      {
+        "documentId": "A17-headline",
+        "title": "Unverified market headline",
+        "passageId": "A17-headline:1",
+        "status": "held",
+        "reason": "No matching primary-source passage. Excluded from analysis."
+      }
+    ],
+    "feed": [],
+    "cohort": "baseline"
+  },
+  {
+    "id": "demo-B08",
+    "createdAt": "2026-06-26T00:00:00.000Z",
+    "datasetId": "iris-synthetic-v1",
+    "synthetic": true,
+    "company": "B08",
+    "event": {
+      "benchmark": "INDEX",
+      "horizonDays": 28,
+      "type": "outperform",
+      "from": "2026-06-26"
+    },
+    "evidenceVersion": "9ffce19cc3a1ae1eec551825b94b6bda03239e96d0efbe58aee238b2bdd17aa0",
+    "model": "deterministic replay",
+    "analysisMode": "replay",
+    "status": "complete",
+    "positions": [
+      {
+        "role": "Bull",
+        "claims": [
+          {
+            "text": "Deposit growth reached 9% year over year.",
+            "quote": "Deposit growth reached 9% year over year.",
+            "passageId": "B08-filing:1"
+          }
+        ]
+      },
+      {
+        "role": "Bear",
+        "claims": [
+          {
+            "text": "Credit costs increased as delinquency rose.",
+            "quote": "Credit costs increased as delinquency rose.",
+            "passageId": "B08-filing:2"
+          }
+        ]
+      },
+      {
+        "role": "Risk",
+        "claims": [
+          {
+            "text": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+            "quote": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+            "passageId": "baseline-policy:1"
+          }
+        ]
+      }
+    ],
+    "rebuttals": [
+      {
+        "role": "Bull",
+        "claims": [
+          {
+            "text": "Credit costs increased as delinquency rose.",
+            "quote": "Credit costs increased as delinquency rose.",
+            "passageId": "B08-filing:2"
+          }
+        ]
+      },
+      {
+        "role": "Bear",
+        "claims": [
+          {
+            "text": "Deposit growth reached 9% year over year.",
+            "quote": "Deposit growth reached 9% year over year.",
+            "passageId": "B08-filing:1"
+          }
+        ]
+      },
+      {
+        "role": "Risk",
+        "claims": [
+          {
+            "text": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+            "quote": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+            "passageId": "baseline-policy:1"
+          }
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "text": "Deposit growth reached 9% year over year.",
+        "quote": "Deposit growth reached 9% year over year.",
+        "passageId": "B08-filing:1"
+      },
+      {
+        "text": "Credit costs increased as delinquency rose.",
+        "quote": "Credit costs increased as delinquency rose.",
+        "passageId": "B08-filing:2"
+      },
+      {
+        "text": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+        "quote": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+        "passageId": "baseline-policy:1"
+      }
+    ],
+    "probability": 0.68,
+    "direction": "Outperform",
+    "thesis": "The research desk assigns a 68% chance that B08 will beat INDEX over 28 days.",
+    "passages": [
+      {
+        "id": "series:B08:company:2026-06-11",
+        "text": "2026-06-11 · Close 103.83 · Volume 55546",
+        "documentId": "series:B08:company",
+        "title": "B08 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 0
+      },
+      {
+        "id": "series:B08:benchmark:2026-06-11",
+        "text": "2026-06-11 · Close 102.97 · Volume 59906",
+        "documentId": "series:B08:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 0
+      },
+      {
+        "id": "B08-filing:1",
+        "text": "Deposit growth reached 9% year over year.",
+        "documentId": "B08-filing",
+        "title": "Quarterly company filing",
+        "kind": "filing",
+        "observedAt": "2026-06-17",
+        "position": 0
+      },
+      {
+        "id": "baseline-policy:1",
+        "text": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+        "documentId": "baseline-policy",
+        "title": "Monetary policy bulletin",
+        "kind": "macro",
+        "observedAt": "2026-06-11",
+        "position": 0
+      },
+      {
+        "id": "series:B08:company:2026-06-12",
+        "text": "2026-06-12 · Close 105.33 · Volume 56853",
+        "documentId": "series:B08:company",
+        "title": "B08 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 1
+      },
+      {
+        "id": "series:B08:benchmark:2026-06-12",
+        "text": "2026-06-12 · Close 101.22 · Volume 61213",
+        "documentId": "series:B08:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 1
+      },
+      {
+        "id": "B08-filing:2",
+        "text": "Credit costs increased as delinquency rose.",
+        "documentId": "B08-filing",
+        "title": "Quarterly company filing",
+        "kind": "filing",
+        "observedAt": "2026-06-17",
+        "position": 1
+      },
+      {
+        "id": "series:B08:company:2026-06-15",
+        "text": "2026-06-15 · Close 108.17 · Volume 58160",
+        "documentId": "series:B08:company",
+        "title": "B08 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 2
+      },
+      {
+        "id": "series:B08:benchmark:2026-06-15",
+        "text": "2026-06-15 · Close 100.35 · Volume 62520",
+        "documentId": "series:B08:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 2
+      },
+      {
+        "id": "series:B08:company:2026-06-16",
+        "text": "2026-06-16 · Close 109.00 · Volume 59467",
+        "documentId": "series:B08:company",
+        "title": "B08 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 3
+      },
+      {
+        "id": "series:B08:benchmark:2026-06-16",
+        "text": "2026-06-16 · Close 102.12 · Volume 63827",
+        "documentId": "series:B08:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 3
+      },
+      {
+        "id": "series:B08:company:2026-06-17",
+        "text": "2026-06-17 · Close 107.72 · Volume 60774",
+        "documentId": "series:B08:company",
+        "title": "B08 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 4
+      },
+      {
+        "id": "series:B08:benchmark:2026-06-17",
+        "text": "2026-06-17 · Close 104.02 · Volume 65134",
+        "documentId": "series:B08:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 4
+      },
+      {
+        "id": "series:B08:company:2026-06-18",
+        "text": "2026-06-18 · Close 107.65 · Volume 62081",
+        "documentId": "series:B08:company",
+        "title": "B08 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 5
+      },
+      {
+        "id": "series:B08:benchmark:2026-06-18",
+        "text": "2026-06-18 · Close 103.33 · Volume 66441",
+        "documentId": "series:B08:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 5
+      },
+      {
+        "id": "series:B08:company:2026-06-19",
+        "text": "2026-06-19 · Close 110.16 · Volume 63388",
+        "documentId": "series:B08:company",
+        "title": "B08 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 6
+      },
+      {
+        "id": "series:B08:benchmark:2026-06-19",
+        "text": "2026-06-19 · Close 101.52 · Volume 67748",
+        "documentId": "series:B08:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 6
+      },
+      {
+        "id": "series:B08:company:2026-06-22",
+        "text": "2026-06-22 · Close 112.42 · Volume 64695",
+        "documentId": "series:B08:company",
+        "title": "B08 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 7
+      },
+      {
+        "id": "series:B08:benchmark:2026-06-22",
+        "text": "2026-06-22 · Close 101.88 · Volume 69055",
+        "documentId": "series:B08:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 7
+      },
+      {
+        "id": "series:B08:company:2026-06-23",
+        "text": "2026-06-23 · Close 112.02 · Volume 66002",
+        "documentId": "series:B08:company",
+        "title": "B08 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 8
+      },
+      {
+        "id": "series:B08:benchmark:2026-06-23",
+        "text": "2026-06-23 · Close 104.19 · Volume 70362",
+        "documentId": "series:B08:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 8
+      },
+      {
+        "id": "series:B08:company:2026-06-24",
+        "text": "2026-06-24 · Close 110.86 · Volume 67309",
+        "documentId": "series:B08:company",
+        "title": "B08 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 9
+      },
+      {
+        "id": "series:B08:benchmark:2026-06-24",
+        "text": "2026-06-24 · Close 105.05 · Volume 71669",
+        "documentId": "series:B08:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 9
+      },
+      {
+        "id": "series:B08:company:2026-06-25",
+        "text": "2026-06-25 · Close 112.06 · Volume 68616",
+        "documentId": "series:B08:company",
+        "title": "B08 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 10
+      },
+      {
+        "id": "series:B08:benchmark:2026-06-25",
+        "text": "2026-06-25 · Close 103.44 · Volume 72976",
+        "documentId": "series:B08:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 10
+      },
+      {
+        "id": "series:B08:company:2026-06-26",
+        "text": "2026-06-26 · Close 114.93 · Volume 69923",
+        "documentId": "series:B08:company",
+        "title": "B08 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 11
+      },
+      {
+        "id": "series:B08:benchmark:2026-06-26",
+        "text": "2026-06-26 · Close 102.31 · Volume 74283",
+        "documentId": "series:B08:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 11
+      }
+    ],
+    "held": [],
+    "feed": [],
+    "cohort": "baseline"
+  },
+  {
+    "id": "demo-C24",
+    "createdAt": "2026-06-26T00:00:00.000Z",
+    "datasetId": "iris-synthetic-v1",
+    "synthetic": true,
+    "company": "C24",
+    "event": {
+      "benchmark": "INDEX",
+      "horizonDays": 28,
+      "type": "outperform",
+      "from": "2026-06-26"
+    },
+    "evidenceVersion": "60f1cea4defbfa2f345a4b40638c33649bbeb0612d3350973389681e746373d9",
+    "model": "deterministic replay",
+    "analysisMode": "replay",
+    "status": "complete",
+    "positions": [
+      {
+        "role": "Bull",
+        "claims": [
+          {
+            "text": "New orders increased following contract renewals.",
+            "quote": "New orders increased following contract renewals.",
+            "passageId": "C24-filing:1"
+          }
+        ]
+      },
+      {
+        "role": "Bear",
+        "claims": [
+          {
+            "text": "Sales concentration remained elevated.",
+            "quote": "Sales concentration remained elevated.",
+            "passageId": "C24-filing:2"
+          }
+        ]
+      },
+      {
+        "role": "Risk",
+        "claims": [
+          {
+            "text": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+            "quote": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+            "passageId": "baseline-policy:1"
+          }
+        ]
+      }
+    ],
+    "rebuttals": [
+      {
+        "role": "Bull",
+        "claims": [
+          {
+            "text": "Sales concentration remained elevated.",
+            "quote": "Sales concentration remained elevated.",
+            "passageId": "C24-filing:2"
+          }
+        ]
+      },
+      {
+        "role": "Bear",
+        "claims": [
+          {
+            "text": "New orders increased following contract renewals.",
+            "quote": "New orders increased following contract renewals.",
+            "passageId": "C24-filing:1"
+          }
+        ]
+      },
+      {
+        "role": "Risk",
+        "claims": [
+          {
+            "text": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+            "quote": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+            "passageId": "baseline-policy:1"
+          }
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "text": "New orders increased following contract renewals.",
+        "quote": "New orders increased following contract renewals.",
+        "passageId": "C24-filing:1"
+      },
+      {
+        "text": "Sales concentration remained elevated.",
+        "quote": "Sales concentration remained elevated.",
+        "passageId": "C24-filing:2"
+      },
+      {
+        "text": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+        "quote": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+        "passageId": "baseline-policy:1"
+      }
+    ],
+    "probability": 0.73,
+    "direction": "Outperform",
+    "thesis": "The research desk assigns a 73% chance that C24 will beat INDEX over 28 days.",
+    "passages": [
+      {
+        "id": "series:C24:company:2026-06-11",
+        "text": "2026-06-11 · Close 105.07 · Volume 56636",
+        "documentId": "series:C24:company",
+        "title": "C24 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 0
+      },
+      {
+        "id": "series:C24:benchmark:2026-06-11",
+        "text": "2026-06-11 · Close 102.97 · Volume 59906",
+        "documentId": "series:C24:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 0
+      },
+      {
+        "id": "C24-filing:1",
+        "text": "New orders increased following contract renewals.",
+        "documentId": "C24-filing",
+        "title": "Quarterly company filing",
+        "kind": "filing",
+        "observedAt": "2026-06-17",
+        "position": 0
+      },
+      {
+        "id": "baseline-policy:1",
+        "text": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+        "documentId": "baseline-policy",
+        "title": "Monetary policy bulletin",
+        "kind": "macro",
+        "observedAt": "2026-06-11",
+        "position": 0
+      },
+      {
+        "id": "series:C24:company:2026-06-12",
+        "text": "2026-06-12 · Close 108.03 · Volume 57943",
+        "documentId": "series:C24:company",
+        "title": "C24 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 1
+      },
+      {
+        "id": "series:C24:benchmark:2026-06-12",
+        "text": "2026-06-12 · Close 101.22 · Volume 61213",
+        "documentId": "series:C24:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 1
+      },
+      {
+        "id": "C24-filing:2",
+        "text": "Sales concentration remained elevated.",
+        "documentId": "C24-filing",
+        "title": "Quarterly company filing",
+        "kind": "filing",
+        "observedAt": "2026-06-17",
+        "position": 1
+      },
+      {
+        "id": "series:C24:company:2026-06-15",
+        "text": "2026-06-15 · Close 109.77 · Volume 59250",
+        "documentId": "series:C24:company",
+        "title": "C24 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 2
+      },
+      {
+        "id": "series:C24:benchmark:2026-06-15",
+        "text": "2026-06-15 · Close 100.35 · Volume 62520",
+        "documentId": "series:C24:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 2
+      },
+      {
+        "id": "series:C24:company:2026-06-16",
+        "text": "2026-06-16 · Close 108.95 · Volume 60557",
+        "documentId": "series:C24:company",
+        "title": "C24 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 3
+      },
+      {
+        "id": "series:C24:benchmark:2026-06-16",
+        "text": "2026-06-16 · Close 102.12 · Volume 63827",
+        "documentId": "series:C24:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 3
+      },
+      {
+        "id": "series:C24:company:2026-06-17",
+        "text": "2026-06-17 · Close 108.37 · Volume 61864",
+        "documentId": "series:C24:company",
+        "title": "C24 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 4
+      },
+      {
+        "id": "series:C24:benchmark:2026-06-17",
+        "text": "2026-06-17 · Close 104.02 · Volume 65134",
+        "documentId": "series:C24:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 4
+      },
+      {
+        "id": "series:C24:company:2026-06-18",
+        "text": "2026-06-18 · Close 110.45 · Volume 63171",
+        "documentId": "series:C24:company",
+        "title": "C24 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 5
+      },
+      {
+        "id": "series:C24:benchmark:2026-06-18",
+        "text": "2026-06-18 · Close 103.33 · Volume 66441",
+        "documentId": "series:C24:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 5
+      },
+      {
+        "id": "series:C24:company:2026-06-19",
+        "text": "2026-06-19 · Close 113.29 · Volume 64478",
+        "documentId": "series:C24:company",
+        "title": "C24 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 6
+      },
+      {
+        "id": "series:C24:benchmark:2026-06-19",
+        "text": "2026-06-19 · Close 101.52 · Volume 67748",
+        "documentId": "series:C24:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 6
+      },
+      {
+        "id": "series:C24:company:2026-06-22",
+        "text": "2026-06-22 · Close 113.77 · Volume 65785",
+        "documentId": "series:C24:company",
+        "title": "C24 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 7
+      },
+      {
+        "id": "series:C24:benchmark:2026-06-22",
+        "text": "2026-06-22 · Close 101.88 · Volume 69055",
+        "documentId": "series:C24:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 7
+      },
+      {
+        "id": "series:C24:company:2026-06-23",
+        "text": "2026-06-23 · Close 112.58 · Volume 67092",
+        "documentId": "series:C24:company",
+        "title": "C24 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 8
+      },
+      {
+        "id": "series:C24:benchmark:2026-06-23",
+        "text": "2026-06-23 · Close 104.19 · Volume 70362",
+        "documentId": "series:C24:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 8
+      },
+      {
+        "id": "series:C24:company:2026-06-24",
+        "text": "2026-06-24 · Close 113.13 · Volume 68399",
+        "documentId": "series:C24:company",
+        "title": "C24 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 9
+      },
+      {
+        "id": "series:C24:benchmark:2026-06-24",
+        "text": "2026-06-24 · Close 105.05 · Volume 71669",
+        "documentId": "series:C24:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 9
+      },
+      {
+        "id": "series:C24:company:2026-06-25",
+        "text": "2026-06-25 · Close 116.00 · Volume 69706",
+        "documentId": "series:C24:company",
+        "title": "C24 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 10
+      },
+      {
+        "id": "series:C24:benchmark:2026-06-25",
+        "text": "2026-06-25 · Close 103.44 · Volume 72976",
+        "documentId": "series:C24:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 10
+      },
+      {
+        "id": "series:C24:company:2026-06-26",
+        "text": "2026-06-26 · Close 118.01 · Volume 71013",
+        "documentId": "series:C24:company",
+        "title": "C24 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 11
+      },
+      {
+        "id": "series:C24:benchmark:2026-06-26",
+        "text": "2026-06-26 · Close 102.31 · Volume 74283",
+        "documentId": "series:C24:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 11
+      }
+    ],
+    "held": [],
+    "feed": [],
+    "cohort": "baseline"
+  },
+  {
+    "id": "demo-D31",
+    "createdAt": "2026-06-26T00:00:00.000Z",
+    "datasetId": "iris-synthetic-v1",
+    "synthetic": true,
+    "company": "D31",
+    "event": {
+      "benchmark": "INDEX",
+      "horizonDays": 28,
+      "type": "outperform",
+      "from": "2026-06-26"
+    },
+    "evidenceVersion": "21f9d483a0a0661b45fa17f77a508c90a555f641cd58c9505d5c9ed24309c58d",
+    "model": "deterministic replay",
+    "analysisMode": "replay",
+    "status": "complete",
+    "positions": [
+      {
+        "role": "Bull",
+        "claims": [
+          {
+            "text": "Distribution improved across major hubs.",
+            "quote": "Distribution improved across major hubs.",
+            "passageId": "D31-filing:1"
+          }
+        ]
+      },
+      {
+        "role": "Bear",
+        "claims": [
+          {
+            "text": "Input costs increased during the quarter.",
+            "quote": "Input costs increased during the quarter.",
+            "passageId": "D31-filing:2"
+          }
+        ]
+      },
+      {
+        "role": "Risk",
+        "claims": [
+          {
+            "text": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+            "quote": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+            "passageId": "baseline-policy:1"
+          }
+        ]
+      }
+    ],
+    "rebuttals": [
+      {
+        "role": "Bull",
+        "claims": [
+          {
+            "text": "Input costs increased during the quarter.",
+            "quote": "Input costs increased during the quarter.",
+            "passageId": "D31-filing:2"
+          }
+        ]
+      },
+      {
+        "role": "Bear",
+        "claims": [
+          {
+            "text": "Distribution improved across major hubs.",
+            "quote": "Distribution improved across major hubs.",
+            "passageId": "D31-filing:1"
+          }
+        ]
+      },
+      {
+        "role": "Risk",
+        "claims": [
+          {
+            "text": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+            "quote": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+            "passageId": "baseline-policy:1"
+          }
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "text": "Distribution improved across major hubs.",
+        "quote": "Distribution improved across major hubs.",
+        "passageId": "D31-filing:1"
+      },
+      {
+        "text": "Input costs increased during the quarter.",
+        "quote": "Input costs increased during the quarter.",
+        "passageId": "D31-filing:2"
+      },
+      {
+        "text": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+        "quote": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+        "passageId": "baseline-policy:1"
+      }
+    ],
+    "probability": 0.63,
+    "direction": "Outperform",
+    "thesis": "The research desk assigns a 63% chance that D31 will beat INDEX over 28 days.",
+    "passages": [
+      {
+        "id": "series:D31:company:2026-06-11",
+        "text": "2026-06-11 · Close 102.46 · Volume 57726",
+        "documentId": "series:D31:company",
+        "title": "D31 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 0
+      },
+      {
+        "id": "series:D31:benchmark:2026-06-11",
+        "text": "2026-06-11 · Close 102.97 · Volume 59906",
+        "documentId": "series:D31:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 0
+      },
+      {
+        "id": "D31-filing:1",
+        "text": "Distribution improved across major hubs.",
+        "documentId": "D31-filing",
+        "title": "Quarterly company filing",
+        "kind": "filing",
+        "observedAt": "2026-06-17",
+        "position": 0
+      },
+      {
+        "id": "baseline-policy:1",
+        "text": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+        "documentId": "baseline-policy",
+        "title": "Monetary policy bulletin",
+        "kind": "macro",
+        "observedAt": "2026-06-11",
+        "position": 0
+      },
+      {
+        "id": "series:D31:company:2026-06-12",
+        "text": "2026-06-12 · Close 104.28 · Volume 59033",
+        "documentId": "series:D31:company",
+        "title": "D31 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 1
+      },
+      {
+        "id": "series:D31:benchmark:2026-06-12",
+        "text": "2026-06-12 · Close 101.22 · Volume 61213",
+        "documentId": "series:D31:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 1
+      },
+      {
+        "id": "D31-filing:2",
+        "text": "Input costs increased during the quarter.",
+        "documentId": "D31-filing",
+        "title": "Quarterly company filing",
+        "kind": "filing",
+        "observedAt": "2026-06-17",
+        "position": 1
+      },
+      {
+        "id": "series:D31:company:2026-06-15",
+        "text": "2026-06-15 · Close 103.44 · Volume 60340",
+        "documentId": "series:D31:company",
+        "title": "D31 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 2
+      },
+      {
+        "id": "series:D31:benchmark:2026-06-15",
+        "text": "2026-06-15 · Close 100.35 · Volume 62520",
+        "documentId": "series:D31:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 2
+      },
+      {
+        "id": "series:D31:company:2026-06-16",
+        "text": "2026-06-16 · Close 101.84 · Volume 61647",
+        "documentId": "series:D31:company",
+        "title": "D31 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 3
+      },
+      {
+        "id": "series:D31:benchmark:2026-06-16",
+        "text": "2026-06-16 · Close 102.12 · Volume 63827",
+        "documentId": "series:D31:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 3
+      },
+      {
+        "id": "series:D31:company:2026-06-17",
+        "text": "2026-06-17 · Close 102.61 · Volume 62954",
+        "documentId": "series:D31:company",
+        "title": "D31 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 4
+      },
+      {
+        "id": "series:D31:benchmark:2026-06-17",
+        "text": "2026-06-17 · Close 104.02 · Volume 65134",
+        "documentId": "series:D31:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 4
+      },
+      {
+        "id": "series:D31:company:2026-06-18",
+        "text": "2026-06-18 · Close 105.04 · Volume 64261",
+        "documentId": "series:D31:company",
+        "title": "D31 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 5
+      },
+      {
+        "id": "series:D31:benchmark:2026-06-18",
+        "text": "2026-06-18 · Close 103.33 · Volume 66441",
+        "documentId": "series:D31:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 5
+      },
+      {
+        "id": "series:D31:company:2026-06-19",
+        "text": "2026-06-19 · Close 105.72 · Volume 65568",
+        "documentId": "series:D31:company",
+        "title": "D31 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 6
+      },
+      {
+        "id": "series:D31:benchmark:2026-06-19",
+        "text": "2026-06-19 · Close 101.52 · Volume 67748",
+        "documentId": "series:D31:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 6
+      },
+      {
+        "id": "series:D31:company:2026-06-22",
+        "text": "2026-06-22 · Close 104.09 · Volume 66875",
+        "documentId": "series:D31:company",
+        "title": "D31 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 7
+      },
+      {
+        "id": "series:D31:benchmark:2026-06-22",
+        "text": "2026-06-22 · Close 101.88 · Volume 69055",
+        "documentId": "series:D31:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 7
+      },
+      {
+        "id": "series:D31:company:2026-06-23",
+        "text": "2026-06-23 · Close 103.32 · Volume 68182",
+        "documentId": "series:D31:company",
+        "title": "D31 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 8
+      },
+      {
+        "id": "series:D31:benchmark:2026-06-23",
+        "text": "2026-06-23 · Close 104.19 · Volume 70362",
+        "documentId": "series:D31:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 8
+      },
+      {
+        "id": "series:D31:company:2026-06-24",
+        "text": "2026-06-24 · Close 105.19 · Volume 69489",
+        "documentId": "series:D31:company",
+        "title": "D31 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 9
+      },
+      {
+        "id": "series:D31:benchmark:2026-06-24",
+        "text": "2026-06-24 · Close 105.05 · Volume 71669",
+        "documentId": "series:D31:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 9
+      },
+      {
+        "id": "series:D31:company:2026-06-25",
+        "text": "2026-06-25 · Close 107.21 · Volume 70796",
+        "documentId": "series:D31:company",
+        "title": "D31 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 10
+      },
+      {
+        "id": "series:D31:benchmark:2026-06-25",
+        "text": "2026-06-25 · Close 103.44 · Volume 72976",
+        "documentId": "series:D31:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 10
+      },
+      {
+        "id": "series:D31:company:2026-06-26",
+        "text": "2026-06-26 · Close 106.63 · Volume 72103",
+        "documentId": "series:D31:company",
+        "title": "D31 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 11
+      },
+      {
+        "id": "series:D31:benchmark:2026-06-26",
+        "text": "2026-06-26 · Close 102.31 · Volume 74283",
+        "documentId": "series:D31:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 11
+      }
+    ],
+    "held": [],
+    "feed": [],
+    "cohort": "baseline"
+  },
+  {
+    "id": "demo-E12",
+    "createdAt": "2026-06-26T00:00:00.000Z",
+    "datasetId": "iris-synthetic-v1",
+    "synthetic": true,
+    "company": "E12",
+    "event": {
+      "benchmark": "INDEX",
+      "horizonDays": 28,
+      "type": "outperform",
+      "from": "2026-06-26"
+    },
+    "evidenceVersion": "0678b764701b6cee667882a3485fa70d61bfb4e12d059667799c69c6ef181c55",
+    "model": "deterministic replay",
+    "analysisMode": "replay",
+    "status": "complete",
+    "positions": [
+      {
+        "role": "Bull",
+        "claims": [
+          {
+            "text": "Order book growth reached 7% year over year.",
+            "quote": "Order book growth reached 7% year over year.",
+            "passageId": "E12-filing:1"
+          }
+        ]
+      },
+      {
+        "role": "Bear",
+        "claims": []
+      },
+      {
+        "role": "Risk",
+        "claims": [
+          {
+            "text": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+            "quote": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+            "passageId": "baseline-policy:1"
+          }
+        ]
+      }
+    ],
+    "rebuttals": [
+      {
+        "role": "Bull",
+        "claims": []
+      },
+      {
+        "role": "Bear",
+        "claims": [
+          {
+            "text": "Order book growth reached 7% year over year.",
+            "quote": "Order book growth reached 7% year over year.",
+            "passageId": "E12-filing:1"
+          }
+        ]
+      },
+      {
+        "role": "Risk",
+        "claims": [
+          {
+            "text": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+            "quote": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+            "passageId": "baseline-policy:1"
+          }
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "text": "Order book growth reached 7% year over year.",
+        "quote": "Order book growth reached 7% year over year.",
+        "passageId": "E12-filing:1"
+      },
+      {
+        "text": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+        "quote": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+        "passageId": "baseline-policy:1"
+      }
+    ],
+    "probability": 0.62,
+    "direction": "Outperform",
+    "thesis": "The research desk assigns a 62% chance that E12 will beat INDEX over 28 days.",
+    "passages": [
+      {
+        "id": "series:E12:company:2026-06-11",
+        "text": "2026-06-11 · Close 105.95 · Volume 58816",
+        "documentId": "series:E12:company",
+        "title": "E12 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 0
+      },
+      {
+        "id": "series:E12:benchmark:2026-06-11",
+        "text": "2026-06-11 · Close 102.97 · Volume 59906",
+        "documentId": "series:E12:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 0
+      },
+      {
+        "id": "E12-filing:1",
+        "text": "Order book growth reached 7% year over year.",
+        "documentId": "E12-filing",
+        "title": "Quarterly company filing",
+        "kind": "filing",
+        "observedAt": "2026-06-17",
+        "position": 0
+      },
+      {
+        "id": "baseline-policy:1",
+        "text": "The policy committee held rates steady and highlighted continued inflation uncertainty.",
+        "documentId": "baseline-policy",
+        "title": "Monetary policy bulletin",
+        "kind": "macro",
+        "observedAt": "2026-06-11",
+        "position": 0
+      },
+      {
+        "id": "series:E12:company:2026-06-12",
+        "text": "2026-06-12 · Close 106.14 · Volume 60123",
+        "documentId": "series:E12:company",
+        "title": "E12 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 1
+      },
+      {
+        "id": "series:E12:benchmark:2026-06-12",
+        "text": "2026-06-12 · Close 101.22 · Volume 61213",
+        "documentId": "series:E12:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 1
+      },
+      {
+        "id": "E12-filing:2",
+        "text": "Floating-rate borrowing remains material.",
+        "documentId": "E12-filing",
+        "title": "Quarterly company filing",
+        "kind": "filing",
+        "observedAt": "2026-06-17",
+        "position": 1
+      },
+      {
+        "id": "series:E12:company:2026-06-15",
+        "text": "2026-06-15 · Close 104.68 · Volume 61430",
+        "documentId": "series:E12:company",
+        "title": "E12 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 2
+      },
+      {
+        "id": "series:E12:benchmark:2026-06-15",
+        "text": "2026-06-15 · Close 100.35 · Volume 62520",
+        "documentId": "series:E12:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 2
+      },
+      {
+        "id": "series:E12:company:2026-06-16",
+        "text": "2026-06-16 · Close 104.97 · Volume 62737",
+        "documentId": "series:E12:company",
+        "title": "E12 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 3
+      },
+      {
+        "id": "series:E12:benchmark:2026-06-16",
+        "text": "2026-06-16 · Close 102.12 · Volume 63827",
+        "documentId": "series:E12:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 3
+      },
+      {
+        "id": "series:E12:company:2026-06-17",
+        "text": "2026-06-17 · Close 107.58 · Volume 64044",
+        "documentId": "series:E12:company",
+        "title": "E12 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 4
+      },
+      {
+        "id": "series:E12:benchmark:2026-06-17",
+        "text": "2026-06-17 · Close 104.02 · Volume 65134",
+        "documentId": "series:E12:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 4
+      },
+      {
+        "id": "series:E12:company:2026-06-18",
+        "text": "2026-06-18 · Close 109.31 · Volume 65351",
+        "documentId": "series:E12:company",
+        "title": "E12 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 5
+      },
+      {
+        "id": "series:E12:benchmark:2026-06-18",
+        "text": "2026-06-18 · Close 103.33 · Volume 66441",
+        "documentId": "series:E12:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 5
+      },
+      {
+        "id": "series:E12:company:2026-06-19",
+        "text": "2026-06-19 · Close 108.40 · Volume 66658",
+        "documentId": "series:E12:company",
+        "title": "E12 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 6
+      },
+      {
+        "id": "series:E12:benchmark:2026-06-19",
+        "text": "2026-06-19 · Close 101.52 · Volume 67748",
+        "documentId": "series:E12:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 6
+      },
+      {
+        "id": "series:E12:company:2026-06-22",
+        "text": "2026-06-22 · Close 107.36 · Volume 67965",
+        "documentId": "series:E12:company",
+        "title": "E12 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 7
+      },
+      {
+        "id": "series:E12:benchmark:2026-06-22",
+        "text": "2026-06-22 · Close 101.88 · Volume 69055",
+        "documentId": "series:E12:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 7
+      },
+      {
+        "id": "series:E12:company:2026-06-23",
+        "text": "2026-06-23 · Close 108.91 · Volume 69272",
+        "documentId": "series:E12:company",
+        "title": "E12 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 8
+      },
+      {
+        "id": "series:E12:benchmark:2026-06-23",
+        "text": "2026-06-23 · Close 104.19 · Volume 70362",
+        "documentId": "series:E12:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 8
+      },
+      {
+        "id": "series:E12:company:2026-06-24",
+        "text": "2026-06-24 · Close 111.58 · Volume 70579",
+        "documentId": "series:E12:company",
+        "title": "E12 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 9
+      },
+      {
+        "id": "series:E12:benchmark:2026-06-24",
+        "text": "2026-06-24 · Close 105.05 · Volume 71669",
+        "documentId": "series:E12:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 9
+      },
+      {
+        "id": "series:E12:company:2026-06-25",
+        "text": "2026-06-25 · Close 112.08 · Volume 71886",
+        "documentId": "series:E12:company",
+        "title": "E12 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 10
+      },
+      {
+        "id": "series:E12:benchmark:2026-06-25",
+        "text": "2026-06-25 · Close 103.44 · Volume 72976",
+        "documentId": "series:E12:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 10
+      },
+      {
+        "id": "series:E12:company:2026-06-26",
+        "text": "2026-06-26 · Close 110.64 · Volume 73193",
+        "documentId": "series:E12:company",
+        "title": "E12 price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 11
+      },
+      {
+        "id": "series:E12:benchmark:2026-06-26",
+        "text": "2026-06-26 · Close 102.31 · Volume 74283",
+        "documentId": "series:E12:benchmark",
+        "title": "Benchmark price and volume",
+        "kind": "price",
+        "observedAt": "2026-06-26",
+        "position": 11
+      }
+    ],
+    "held": [],
+    "feed": [],
+    "cohort": "baseline"
+  }
+]
