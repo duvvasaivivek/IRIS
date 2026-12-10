@@ -1,12 +1,29 @@
 # IRIS
 
-**PromptWaves vertical — Investment research for first-time retail investors.** IRIS is an educational research desk for a frozen, anonymized market. It screens source passages, runs Bull, Bear, and Risk positions and rebuttals, and produces a judge's probability that a company will beat its benchmark. Readers can open the passage behind each factual finding and see how the forecast affects a simulated portfolio.
+**Investment Research and Intelligence System**
 
-The default demo uses a synthetic market and deterministic replay. It requires no API key. Use hosted mode to run the agent and judge workflow with an OpenAI-compatible model. Run against the organizer's anonymized data and sealed outcomes to measure challenge performance.
+PromptWaves · **Signal in the noise** · Investment research for first-time retail investors
+
+IRIS is an educational research desk that turns company filings, price history, and market reports into cited forecasts and a risk-managed paper portfolio. It works on a frozen market so readers can see what evidence was available when a forecast was made and what changed after a verified update.
+
+**[Open the live demo](https://iris-o4pd.onrender.com)** · [Sample forecasts (JSON)](outputs/forecasts.json) · [Sample forecasts (CSV)](outputs/forecasts.csv) · [Sample paper portfolio](outputs/portfolio.json)
+
+## Try the demo
+
+The public desk uses a **synthetic market** and runs in deterministic replay mode. It needs no account or API key.
+
+1. Select **Company E12** in the **Research desk**. The baseline forecast is a **62% chance** of beating the benchmark over **28 days**. Open a citation to read the source passage.
+2. In **Market Shock**, add **Verified rate hike** and select **Rerun analysis**. E12's filing identifies floating-rate borrowing. The forecast falls to **49%**, E12's target paper allocation goes from **10% to 0%**, and portfolio cash rises from **50% to 60%**.
+3. Add **Unverified fraud allegation** and **Suspicious document**. In **Feed decisions**, the allegation is held and the suspicious document is blocked. Another rerun leaves E12's forecast unchanged.
+4. Open **Paper portfolio** to see target holdings, risk limits, and stress tests. In **Run history**, open an earlier forecast to compare it with the latest analysis.
+
+The public instance shares demo state across visitors. For a repeatable walkthrough, use a fresh local data directory.
+
+![IRIS Research Desk showing the market chart, a benchmark-relative forecast, and cited findings](docs/research-desk.png)
 
 ## Run locally
 
-Requires Node.js 22 or later. Run these commands from the repository root.
+Use **Node.js 22 or later** and npm.
 
 ```sh
 npm ci
@@ -14,72 +31,96 @@ npm run build
 npm start
 ```
 
-Open **http://localhost:4173**. In a fresh synthetic desk, select **Company E12** and open a citation in **Research thesis**. In **Market Shock**, add **Verified rate hike** and select **Rerun analysis**. E12's forecast moves from 62% to 49%, its target drops from 10% to zero, and portfolio cash rises from 50% to 60%. Then add the fraud allegation and suspicious document and inspect **Feed decisions**. Rerunning with those items leaves the forecast unchanged. The market price chart includes a keyboard-operable date control.
+Open [localhost:4173](http://localhost:4173). Without an imported market, IRIS seeds the synthetic baseline forecasts at startup. The price chart has a keyboard-operable date control, and the holdings table can be scrolled with a keyboard.
 
-To use a hosted model, copy `.env.example` to `.env`, set `MODEL_MODE=hosted`, `MODEL_NAME`, `MODEL_API_KEY`, and a strong `DESK_ACCESS_TOKEN`, then run `node --env-file=.env server/index.mjs`. Sign in to the browser as `iris` using the desk token as the password. The token protects research runs, source passages, and exports. The optional `MODEL_BASE_URL` points to an OpenAI-compatible endpoint that accepts JSON response format. Hosted mode runs three parallel positions, verifies the citations, runs three parallel rebuttals, verifies again, then judges and verifies the result. With evidence in every stage, that uses ten model requests per company. Measure actual token cost and latency with your provider.
+## How IRIS works
 
-After a run, open **What the agents disagreed on** to compare the competing cited findings. Open **Forecast receipt** in **Run history** to find the run ID, cutoff, evidence version, and SHA-256 digest. Every completed rerun gets a new receipt. The digest covers the complete forecast snapshot and is checked during offline scoring. It detects changes to an exported snapshot relative to its receipt. Failed attempts have their own run status and stay out of forecast exports.
+1. **Select evidence at the cutoff.** IRIS validates company codes, dates, price observations, and documents on import. Each passage receives a stable ID, and the desk retrieves evidence for the selected company and the wider market.
+2. **Screen the feed.** Unsupported news and social posts are held. Rules flag suspicious instructions and promotional patterns. To corroborate a custom item, supply the exact passage text and its primary-source document ID. Only new, organizer-confirmed evidence within the company's scope can trigger a shock. Reposts of frozen passages and duplicate live items leave the evidence set unchanged.
+3. **Compare the research perspectives.** Replay uses deterministic rules to illustrate Bull, Bear, and Risk positions. In hosted mode, the three roles produce positions and rebuttals, then a judge weighs them. A hosted factual claim must include a verbatim quote from an eligible passage and pass a separate entailment check.
+4. **Record the forecast.** The event is whether the company beats its benchmark over the configured horizon after the cutoff. Completed forecasts store the event, evidence version, and SHA-256 receipt. Reruns keep prior snapshots. When evidence is insufficient, IRIS records an abstention. Failed runs stay out of forecast exports.
+5. **Allocate a paper portfolio.** IRIS ranks eligible companies above 50%, applies position and sector caps, and holds unallocated weight in cash. If observed drawdown reaches the configured limit, IRIS freezes new buys and retains existing paper holdings within those caps. Stress tests show estimated losses and projected drawdown for a broad selloff, a sector selloff, and a rate shock.
 
-## Import the frozen market
+### Use a hosted model
+
+Copy [`.env.example`](.env.example) to `.env`. Set `MODEL_MODE=hosted`, `MODEL_NAME`, `MODEL_API_KEY`, and a strong `DESK_ACCESS_TOKEN`. Set `MODEL_BASE_URL` to an OpenAI-compatible endpoint that supports JSON responses if you use a different provider. Set `ORGANIZER_TOKEN` for judges who need to authenticate new live evidence.
+
+```sh
+node --env-file=.env server/index.mjs
+```
+
+Sign in as `iris` with the desk token as the password. Sign-in protects the app, research endpoints, and exports. Use HTTPS for remote access and store credentials in your host's secret settings. When every stage uses evidence, a hosted run makes ten model requests per company. The position and rebuttal rounds each run their three roles in parallel.
+
+## Run on the organizer's frozen market
+
+With the server stopped, import the organizer's pre-cutoff data.
 
 ```sh
 npm run data:import -- path/to/market.json
 ```
 
-Run the importer while the server is stopped and restart the server when it completes. The importer reports record counts and writes the normalized dataset to `DATA_DIR/market.json` (default `runtime/market.json`). If organizer files use another format, map them to this contract using their supplied company codes and shifted dates.
+The importer validates the data, reports record counts, and writes `market.json` to `DATA_DIR` (default `runtime/`). Use the same data directory when starting the desk. Keep the organizer's company codes and shifted dates.
 
-With the server running, start the baseline batch before adding Market Shock items.
+The importer expects a JSON object with four fields.
+
+- `manifest` contains `id`, `cutoff`, and `synthetic`. Optional `event` sets `benchmark` and `horizonDays`. Optional `limits` sets fractional `position`, `sector`, and `drawdown` caps. Optional `paperEquity` is a date-sorted array of `{ date, value }` with positive values. Optional `paperHoldings` contains `{ company, weight }` for existing exposure at the cutoff.
+- `companies` contains `{ code, name, sector }`.
+- `documents` contains `{ id, kind, title, company, observedAt, passages }`. Supported kinds are `filing`, `earnings`, `price`, `macro`, `news`, and `social`. Provide passages as strings and use `company: null` for market-wide documents.
+- `prices` contains `{ company, observedAt, close, volume }`. Use the event's benchmark code for benchmark rows. Dates use `YYYY-MM-DD`.
+
+Start the desk and generate baseline forecasts before adding any live Market Shock items.
 
 ```sh
 npm run research:market
 ```
 
-This command uses the same evidence, debate, receipt, and portfolio pipeline as the browser. It analyzes one company at a time and prints links for the forecast and portfolio exports. It reports abstentions and skips companies with a saved analysis, so you can rerun it after a provider interruption. Pass `-- http://127.0.0.1:4173` to specify the server URL. In hosted mode, budget up to ten model requests per company that still needs an analysis.
+The batch analyzes one company at a time, reports coverage and abstentions, and prints the export URLs. Rerunning skips companies with saved analyses. Supply a server URL after `--` to target another desk. For a protected desk, run `node --env-file=.env scripts/research-market.mjs` and pass the HTTPS URL as the first argument for remote access.
 
-For a protected desk, run `node --env-file=.env scripts/research-market.mjs` to load the desk token from your local environment file. For remote access, pass the desk's HTTPS URL as the first argument.
-
-| Field | Shape |
-| --- | --- |
-| `manifest` | `{ id, cutoff, synthetic, event?, limits?, paperEquity?, paperHoldings? }`. Use date-only ISO strings. The demo event is outperforming `INDEX` over 28 days. Optional limits are fractional `position`, `sector`, and `drawdown` caps. Optional paper equity observations are sorted `{ date, value }` objects with positive values. Optional paper holdings are `{ company, weight }` objects describing existing exposure at the cutoff. |
-| `companies` | Array of `{ code, name, sector }`. Do not add real identities or data from outside the supplied market. |
-| `documents` | Array of `{ id, kind, title, company, observedAt, passages }`. Supported kinds are `filing`, `earnings`, `price`, `macro`, `news`, and `social`. Passages are text strings. Use `company: null` for market-wide documents. |
-| `prices` | Array of `{ company, observedAt, close, volume }`. Use the manifest's benchmark code for index prices. |
-
-When reviewing a custom feed item, enter the exact supporting text and the primary-source document ID. A match verifies the report against the frozen market. An authorized organizer can enter the token configured in `ORGANIZER_TOKEN` to provide live evidence. Only new organizer passages in the selected company's scope can trigger a shock run. Copies of frozen passages and repeated organizer items leave the evidence set unchanged. Use HTTPS on a hosted instance. The Evidence screen lists corroborated and excluded reports. Screening uses fixed rules for suspicious instructions and promotional patterns, which can miss obfuscated manipulation. Hosted claims require a verbatim quote and a separate entailment check.
-
-Paper portfolio targets rank probabilities greater than 50%, apply position and sector limits, and hold the rest in cash. A drawdown at the configured threshold blocks new buys. If the dataset includes existing paper holdings, IRIS preserves them up to the caps, moving any excess weight to cash. Stress tests show the assumed declines, estimated losses, and projected drawdown. Historical replay uses fixed target weights and visible closes, with annualized Sharpe under the daily-return and zero risk-free-rate assumptions.
-
-Replay starts at 50% and adjusts for recent relative price momentum, bullish and bearish passages, and rate sensitivity during a verified rate hike. It abstains when it lacks two aligned price observations or cited findings. These hand-set adjustments support a repeatable demo. Their calibration depends on scoring against sealed outcomes. The Market Shock comparison links to the new passage and preserves earlier run comparisons.
-
-## Verify and score
+## Verify and score offline
 
 ```sh
 npm test
 npm run build
 npm run smoke
-npm run demo:export
-npm run evaluate -- outputs/forecasts.json sealed/outcomes.json
-npm run evaluate:portfolio -- outputs/portfolio.json sealed/marks.json
+npm run demo:export -- runtime/sample-exports
 ```
 
-Both evaluators run offline. An outcome row has `datasetId`, `company`, `event: { type, benchmark, horizonDays, from }`, optional `cohort` (defaults to `baseline`), and binary `outcome` (1 when the event happened). The forecast evaluator scores the earliest complete forecast for each exact event and cohort. It reports Brier score, coverage, unmatched forecasts, and unscored submissions. The portfolio evaluator takes an array of `{ date, company, close }` marks including the cutoff close for each holding. It values the frozen weights without hindsight rebalancing and lists sessions skipped for missing marks. Keep sealed inputs out of the server, image build, and deployed volume.
+The tests cover input validation, citation verification, repeated and suspicious feed items, forecast receipts, portfolio risk limits, and resumable batch runs. The release smoke test runs an isolated synthetic desk, checks the built assets, and exercises the rate shock, run history, and export routes.
 
-The [sample forecasts](outputs/forecasts.json) and [sample portfolio](outputs/portfolio.json) are generated from synthetic data. They demonstrate output formats. The official adapter, calibration, and portfolio outcome scoring depend on the organizer's actual files.
+Use the desk's saved forecast and portfolio exports for scoring when sealed judge data becomes available.
 
-The release smoke test starts an isolated synthetic desk, loads the built JavaScript and CSS, checks a cited forecast, runs the verified rate shock, and checks the forecast and portfolio exports.
+```sh
+npm run evaluate -- path/to/forecasts.json sealed/outcomes.json
+npm run evaluate:portfolio -- path/to/portfolio.json sealed/marks.json
+```
 
-Local submission media is saved under `outputs/`. Use `iris-demo.mp4` for the walkthrough and `research-desk.png`, `paper-portfolio.png`, `market-shock.png`, and `research-mobile.png` for screenshots. Upload them through the submission platform. Git excludes the media.
+- **Forecast scoring** checks forecast receipts and scores the earliest completed forecast for each dataset, company, event, and cohort. It reports Brier score, coverage, unmatched forecasts, and unscored runs. Each outcome supplies `datasetId`, `company`, `event: { type, benchmark, horizonDays, from }`, optional `cohort` (default `baseline`), and binary `outcome`.
+- **Portfolio scoring** values the fixed exported weights on each complete session and reports return, Sharpe ratio, and drawdown. The marks file supplies `{ date, company, close }` rows, including cutoff closes for every holding. The evaluator reports skipped sessions with missing marks.
 
-## Deploy and submit
+Use sealed inputs only for offline scoring. The sample exports checked into the repository are synthetic.
+
+## Deploy with Docker
 
 ```sh
 docker build -t iris .
 docker volume create iris-data
-docker run --rm -p 127.0.0.1:4173:4173 -v iris-data:/data iris
+docker run --rm -p 127.0.0.1:4173:4173 -v iris-data:/data -e MODEL_MODE=replay iris
 ```
 
-For public deployment, run one container behind the hosting provider's HTTPS endpoint and mount persistent storage at `/data`. Run the public demo in replay mode with the built-in synthetic dataset. For a hosted-model instance, set the model, desk, and organizer credentials through the hosting provider's secret settings. Use HTTPS to protect the browser sign-in and organizer token. Keep official and sealed data out of the image. After deployment, check `/api/health` and rehearse the [Market Shock walkthrough](#run-locally) with a fresh data volume.
+The Docker image serves the built UI and API from one Node.js process. For a hosted instance, place the service behind HTTPS and mount persistent storage at `/data` if run history must survive restarts. Keep organizer files and sealed outcomes outside the public image and deployment.
 
-Each participant submits their own non-forked repository and LinkedIn profile on Hack2Skill. For the Devfolio final, include the deployed HTTPS URL, GitHub repository, screenshots, and working demo video. Confirm the repository includes this README and both synthetic sample exports.
+The public Render demo uses its Free plan. After inactivity, the first request may need to wake the service. Local feed and run changes reset when the instance restarts. Check the deployed service at [`/api/health`](https://iris-o4pd.onrender.com/api/health).
 
-IRIS uses React, Vite, Node.js, and an optional OpenAI-compatible inference provider. Codex assisted in writing and testing the application. The default demo uses local deterministic replay.
+## Assumptions and limits
+
+- Replay uses hand-set rules for recent relative momentum, cited upside and downside, and rate sensitivity. The sample probabilities illustrate the workflow. Measuring calibration requires the organizer's sealed outcomes.
+- Exact corroboration and pattern-based screening can miss paraphrased reporting or obfuscated manipulation. Hosted citation checks depend on the configured provider.
+- Paper portfolio Sharpe uses 252 trading sessions per year and a zero risk-free rate. Allocations and stress scenarios are simulated for research and education.
+
+## Code map
+
+- [Research and citations](server/research.mjs) · [Feed verification](server/feed.mjs) · [Dataset validation](server/data.mjs)
+- [Paper portfolio and scoring](server/portfolio.mjs) · [Forecast receipts](server/commitment.mjs)
+- [React interface](src/main.jsx) · [Node.js API](server/index.mjs) · [Tests](test/iris.test.mjs)
+
+Built with React, Vite, and Node.js. The public demo runs on Render. Codex assisted with writing and testing the application.
