@@ -35,6 +35,15 @@ Open [localhost:4173](http://localhost:4173). Without an imported market, IRIS s
 
 ## How IRIS works
 
+```mermaid
+flowchart LR
+    F["Frozen market"] --> S["Evidence screening"]
+    M["Market Shock feed"] --> S
+    S --> D["Bull, Bear, and Risk"]
+    D --> C["Forecast and receipt"]
+    C --> P["Paper portfolio"]
+```
+
 1. **Select evidence at the cutoff.** IRIS validates company codes, dates, price observations, and documents on import. Each passage receives a stable ID, and the desk retrieves evidence for the selected company and the wider market.
 2. **Screen the feed.** Unsupported news and social posts are held. Rules flag suspicious instructions and promotional patterns. To corroborate a custom item, supply the exact passage text and its primary-source document ID. Only new, organizer-confirmed evidence within the company's scope can trigger a shock. Reposts of frozen passages and duplicate live items leave the evidence set unchanged.
 3. **Compare the research perspectives.** Replay uses deterministic rules to illustrate Bull, Bear, and Risk positions. In hosted mode, the three roles produce positions and rebuttals, then a judge weighs them. A hosted factual claim must include a verbatim quote from an eligible passage and pass a separate entailment check.
@@ -87,6 +96,19 @@ npm run demo:export -- runtime/sample-exports
 
 The tests cover input validation, citation verification, repeated and suspicious feed items, forecast receipts, portfolio risk limits, and resumable batch runs. The release smoke test runs an isolated synthetic desk, checks the built assets, and exercises the rate shock, run history, and export routes.
 
+### Try the scorers with synthetic inputs
+
+Run both evaluators against the checked-in sample exports and the [example outcomes](docs/examples/synthetic-outcomes.json) and [price marks](docs/examples/synthetic-marks.json).
+
+```sh
+npm run evaluate -- outputs/forecasts.json docs/examples/synthetic-outcomes.json
+npm run evaluate:portfolio -- outputs/portfolio.json docs/examples/synthetic-marks.json
+```
+
+The example uses invented post-cutoff prices. Each outcome records whether the company beat the benchmark over 28 days. Expect **5 of 5 forecast matches** and a **Brier score of 0.2318**. The portfolio scorer uses three complete sessions and skips July 10 because one holding has no mark for that date.
+
+### Score against sealed outcomes
+
 Use the desk's saved forecast and portfolio exports for scoring when sealed judge data becomes available.
 
 ```sh
@@ -98,6 +120,8 @@ npm run evaluate:portfolio -- path/to/portfolio.json sealed/marks.json
 - **Portfolio scoring** values the fixed exported weights on each complete session and reports return, Sharpe ratio, and drawdown. The marks file supplies `{ date, company, close }` rows, including cutoff closes for every holding. The evaluator reports skipped sessions with missing marks.
 
 Use sealed inputs only for offline scoring. The sample exports checked into the repository are synthetic.
+
+The desk serves research exports at `/api/exports/forecasts.json`, `/api/exports/forecasts.csv`, and `/api/exports/portfolio.json`. Hosted mode requires the desk sign-in for these routes.
 
 ## Deploy with Docker
 

@@ -1,0 +1,7 @@
+[
+  {"datasetId": "iris-synthetic-v1", "company": "A17", "event": { "type": "outperform", "benchmark": "INDEX", "horizonDays": 28, "from": "2026-06-26" }, "outcome": 1},
+  {"datasetId": "iris-synthetic-v1", "company": "B08", "event": { "type": "outperform", "benchmark": "INDEX", "horizonDays": 28, "from": "2026-06-26" }, "outcome": 0},
+  {"datasetId": "iris-synthetic-v1", "company": "C24", "event": { "type": "outperform", "benchmark": "INDEX", "horizonDays": 28, "from": "2026-06-26" }, "outcome": 1},
+  {"datasetId": "iris-synthetic-v1", "company": "D31", "event": { "type": "outperform", "benchmark": "INDEX", "horizonDays": 28, "from": "2026-06-26" }, "outcome": 1},
+  {"datasetId": "iris-synthetic-v1", "company": "E12", "event": { "type": "outperform", "benchmark": "INDEX", "horizonDays": 28, "from": "2026-06-26" }, "outcome": 0}
+]
